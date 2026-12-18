@@ -1,0 +1,133 @@
+<link rel="canonical" href="https://passioninfinite.com/posts/2026-12-18-how-transformers-work/">
+<meta property="og:url" content="https://passioninfinite.com/posts/2026-12-18-how-transformers-work/">
+<meta property="og:type" content="article">
+<meta property="article:published_time" content="2026-12-18">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "How Transformers Work: Following One Sentence Through a Decoder-Only LLM",
+  "description": "A plain-English walkthrough of the decoder-only transformer: embeddings, self-attention, softmax, feedforward layers, activations, and how backprop trains it.",
+  "image": {
+    "@type": "ImageObject",
+    "url": "https://passioninfinite.com/posts/2026-12-18-how-transformers-work/cover.png",
+    "width": 1200,
+    "height": 630
+  },
+  "datePublished": "2026-12-18",
+  "dateModified": "2026-12-18",
+  "author": {
+    "@type": "Person",
+    "name": "Hardik Patel",
+    "alternateName": "Passion Infinite",
+    "url": "https://passioninfinite.com/about.html",
+    "sameAs": [
+      "https://github.com/passionInfinite",
+      "https://www.linkedin.com/in/passioninfinite/"
+    ]
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Hardik Patel",
+    "url": "https://passioninfinite.com/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://passioninfinite.com/posts/2026-12-18-how-transformers-work/"
+  },
+  "url": "https://passioninfinite.com/posts/2026-12-18-how-transformers-work/",
+  "inLanguage": "en",
+  "keywords": [
+    "transformer architecture",
+    "decoder-only transformer",
+    "transformer decoder",
+    "self-attention",
+    "softmax",
+    "feedforward layer",
+    "activation functions",
+    "ReLU",
+    "GELU",
+    "residual stream",
+    "backpropagation",
+    "learning rate schedule",
+    "large language models"
+  ],
+  "about": [
+    {
+      "@type": "Thing",
+      "name": "Transformer (deep learning architecture)",
+      "sameAs": "https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)"
+    },
+    {
+      "@type": "Thing",
+      "name": "Large language model",
+      "sameAs": "https://en.wikipedia.org/wiki/Large_language_model"
+    }
+  ],
+  "articleSection": "Explainer"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is the difference between an encoder and a decoder transformer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "An encoder lets every token see every other token, which suits understanding a whole text at once (BERT is encoder-only). A decoder uses a causal mask so each token only sees earlier tokens, which suits generating text one token at a time (GPT-style models are decoder-only)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is ChatGPT a decoder-only transformer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The GPT-2 and GPT-3 papers describe decoder-only transformers, and that is the design the GPT family is known for. OpenAI has not published full architecture details for its newest models."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why are attention scores divided by the square root of the head size?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Dot products of long vectors can grow large. Large scores push softmax towards giving almost all the weight to one token, which makes learning slow. Dividing by the square root of the head size (8 for a head size of 64) keeps the scores in a range where softmax behaves well."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why do transformers need activation functions?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Two matrix multiplications in a row are equivalent to one, so without a non-linear activation the feedforward layer could only learn simple straight-line relationships. The activation function adds the bend that lets the network learn complex patterns."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the difference between ReLU and GELU?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "ReLU sets every negative input to exactly zero and passes positive inputs unchanged. GELU is a smooth version: it lets small negative values through slightly (down to about −0.17) and curves gently around zero, which often trains a little better. GPT-2 and BERT use GELU."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does temperature do in an LLM?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Temperature divides the final scores before softmax. A low temperature makes the most likely token even more likely, giving focused, repeatable text. A high temperature flattens the probabilities, giving more varied and surprising text."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How many layers does a large language model have?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It depends on the model: GPT-2 small has 12 layers, GPT-2 XL has 48, and Gemma 2 2B has 26. Larger models generally have more layers and wider residual streams."
+      }
+    }
+  ]
+}
+</script>
