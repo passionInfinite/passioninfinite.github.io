@@ -3,8 +3,8 @@ title: "How Transformers Work: Following One Sentence Through a Decoder-Only LLM
 pagetitle: "How Transformers Work: One Sentence Through a Decoder-Only LLM"
 description: "A plain-English walkthrough of the decoder-only transformer: embeddings, self-attention, softmax, feedforward layers, activations, and how backprop trains it."
 date: 2026-12-18
+author: "Hardik Patel"
 categories: [transformers, self-attention, llm-basics, explainer]
-keywords: [how transformers work, transformer architecture, decoder-only transformer, transformer decoder, self-attention, residual stream, softmax, feedforward layer, activation functions, ReLU, GELU, sigmoid, tanh, backpropagation, learning rate schedule, how LLMs learn]
 image: cover.png
 image-alt: "The sentence 'The cat sat because it was tired.' riding a conveyor belt through a stack of transformer blocks, each with a self-attention and a feedforward stage."
 open-graph:
