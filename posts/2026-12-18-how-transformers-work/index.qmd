@@ -1,0 +1,268 @@
+---
+title: "How Transformers Work: Following One Sentence Through a Decoder-Only LLM"
+pagetitle: "How Transformers Work: One Sentence Through a Decoder-Only LLM"
+description: "A plain-English walkthrough of the decoder-only transformer: embeddings, self-attention, softmax, feedforward layers, activations, and how backprop trains it."
+date: 2026-12-18
+categories: [transformers, self-attention, llm-basics, explainer]
+keywords: [how transformers work, transformer architecture, decoder-only transformer, transformer decoder, self-attention, residual stream, softmax, feedforward layer, activation functions, ReLU, GELU, sigmoid, tanh, backpropagation, learning rate schedule, how LLMs learn]
+image: cover.png
+image-alt: "The sentence 'The cat sat because it was tired.' riding a conveyor belt through a stack of transformer blocks, each with a self-attention and a feedforward stage."
+open-graph:
+  image-alt: "The sentence 'The cat sat because it was tired.' riding a conveyor belt through a stack of transformer blocks."
+twitter-card:
+  card-style: summary_large_image
+  image-alt: "The sentence 'The cat sat because it was tired.' riding a conveyor belt through a stack of transformer blocks."
+bibliography: references.bib
+include-in-header:
+  - file: schema.html
+---
+
+::: {.callout-tip appearance="simple"}
+## The short answer
+
+A **decoder-only transformer**, the architecture behind GPT-style large language models (LLMs), reads a sentence as a list of tokens, turns each token into a list of numbers (a vector), and passes those vectors through a stack of identical layers. In every layer, **self-attention** lets each token collect information from the tokens before it, and a **feedforward network** checks each token against thousands of learned patterns and adds what it knows. Each layer adds its result onto a running total called the **residual stream**. At the end, the model scores every token in its vocabulary, **softmax** turns those scores into probabilities, and it predicts the next token. It learns by measuring how wrong that prediction was (the **loss**), using **backpropagation** to work out how much each weight contributed, and nudging every weight by a small step whose size is set by the **learning rate schedule**.
+:::
+
+This post follows one short sentence through the transformer architecture, one step at a time:
+
+> **The cat sat because it was tired.**
+
+Our goal is to see how the word "it" works out that it means "cat", how the model turns that into a prediction, and how training slowly shapes all of this. You won't need more maths than multiplying and adding numbers. Where real models differ from the simple picture, I'll say so.
+
+## What is a decoder-only transformer?
+
+The **transformer** is a neural network design introduced in 2017 in the paper *Attention Is All You Need* [@vaswani2017]. The original version had two halves: an **encoder** that reads a whole input sentence and a **decoder** that writes an output sentence, which suited translation.
+
+GPT-style language models keep only the decoder half, which is why they are called **decoder-only transformers**. They have one job: given the tokens so far, predict the next one. Each token is only allowed to look at itself and the tokens before it, never the ones after. That rule is called the **causal mask**, and it is what lets the model write text left to right.
+
+GPT-2 [@radford2019] and most of today's open-weight models, such as Llama, Gemma and Qwen, are decoder-only transformers. "Decoding" here simply means generating output one token at a time.
+
+## The journey at a glance
+
+1. **Tokenize:** split the sentence into tokens.
+2. **Embed:** turn each token into a vector.
+3. **Repeat for every layer:** self-attention, then a feedforward network, each adding its result onto the residual stream.
+4. **Unembed and softmax:** score every possible next token and turn the scores into probabilities.
+5. **Pick a token**, append it, and run again.
+
+I'll use GPT-2 small for real numbers throughout, because its design is simple and well documented: 12 layers, 12 attention heads per layer, and vectors of 768 numbers.
+
+## Step 1: How does a transformer turn words into numbers?
+
+First, a **tokenizer** splits the text into tokens. For our sentence that is roughly one token per word, plus the full stop:
+
+`The` · `cat` · `sat` · `because` · `it` · `was` · `tired` · `.`
+
+Real tokenizers sometimes split long or rare words into pieces, and they usually keep the space that comes before a word as part of its token. Each token is then swapped for its ID number in the model's vocabulary, which has 50,257 entries in GPT-2.
+
+Next comes the **embedding**. Each ID looks up a row in a big table and gets back a vector: a list of 768 numbers in GPT-2 small. You can think of it as the model's starting description of that token.
+
+The model also needs to know word order, because "the cat sat" and "sat the cat" contain the same tokens. GPT-2 adds a learned **position vector** to each token's embedding. Newer models such as Llama and Gemma use **rotary position embeddings (RoPE)**, which build position into the attention step instead.
+
+## Step 2: What is the residual stream?
+
+Picture a **conveyor belt** with one lane per token. The embedding of each token is placed on its lane, and the belt carries all eight lanes through every layer of the model.
+
+Each layer reads what is on the belt, works something out, and **adds** its result back onto the belt. Nothing is overwritten. In code, one transformer layer is just two additions:
+
+```python
+x = x + attention(norm(x))     # tokens share information
+x = x + feedforward(norm(x))   # each token is processed on its own
+```
+
+This running total is called the **residual stream** [@elhage2021]. Its width never changes: in GPT-2 small every lane holds 768 numbers from the first layer to the last. The `norm` step (LayerNorm in GPT-2, RMSNorm in Llama and Gemma) rescales the numbers before each block so they stay in a sensible range.
+
+## Step 3: How does self-attention work?
+
+Self-attention is the only step where tokens share information. Let's watch the token "it".
+
+For every token, the attention block makes three new vectors by multiplying the token's vector by three learned matrices:
+
+- **Query:** what this token is looking for. For "it", something like "which earlier noun could I be referring to?"
+- **Key:** what this token can offer, like a label on a folder. For "cat", something like "I'm an animal noun that could be the subject".
+- **Value:** the information this token hands over if it gets picked.
+
+The model then compares the query of "it" with the key of every token it is allowed to see: "The", "cat", "sat", "because" and "it" itself. The comparison is a **dot product**: multiply the two vectors number by number and add everything up. A large result means a good match. Each score is divided by the square root of the vector size used inside the head (64 in GPT-2 small, so it divides by 8), which keeps the scores from growing so big that softmax gets stuck.
+
+"was", "tired" and "." are hidden from "it" by the causal mask, because they come later.
+
+### Worked example: softmax on attention scores
+
+Suppose the scaled scores for "it" come out like this. Softmax turns them into weights that are all positive and add up to 1:
+
+$$
+\text{softmax}(s_i) = \frac{e^{s_i}}{\sum_j e^{s_j}}
+$$
+
+| Token    | Score | e^score | Weight (e^score ÷ 28.17) |
+|----------|------:|--------:|-------------------------:|
+| The      | 0.5   | 1.65    | 0.059 (5.9%)             |
+| cat      | 3.0   | 20.09   | 0.713 (71.3%)            |
+| sat      | 1.0   | 2.72    | 0.096 (9.6%)             |
+| because  | 0.0   | 1.00    | 0.035 (3.5%)             |
+| it       | 1.0   | 2.72    | 0.096 (9.6%)             |
+| **Total**|       | **28.17** | **1.000**              |
+
+: The weights may not add up to exactly 1 on screen because of rounding. {.striped}
+
+Notice what the exponential does: "cat" scored only 2 points more than "sat", but it gets more than seven times the weight. Softmax rewards the winner strongly while still giving every option a little.
+
+The attention output for "it" is then the **weighted sum of the value vectors**: about 71% of the value of "cat" plus small amounts of the others. That result passes through one more matrix (the output projection) and is **added onto the lane of "it"** on the conveyor belt. From now on, the vector for "it" carries information about the cat.
+
+### What is multi-head attention?
+
+Each layer runs several attention **heads** side by side (12 per layer in GPT-2 small). Each head has its own query, key and value matrices, so each can learn a different kind of lookup: one might track what a pronoun refers to, another might look at the previous token. Their outputs are combined and added to the stream together. Real heads are often messier than this tidy "it finds cat" story, but the mechanics are exactly the ones above.
+
+## What does softmax do in a transformer?
+
+Softmax takes a list of any numbers, positive or negative, and turns it into probabilities: every value lands between 0 and 1, and they all add up to 1. A transformer uses it in two places:
+
+1. **Inside attention**, to turn match scores into weights, as in the example above.
+2. **At the very end**, to turn the score of every vocabulary token into the probability that it comes next.
+
+Two useful facts. Adding the same number to every score doesn't change the result, so software subtracts the largest score first to avoid overflow. And dividing the scores by a **temperature** before softmax changes how confident the output is: a temperature below 1 makes the top choice even more likely, and above 1 spreads the probability out, which is why higher temperatures give more varied text.
+
+## Step 4: What does the feedforward layer do?
+
+After attention, every token goes through a **feedforward network** (also called the MLP block) on its own. No information moves between tokens here.
+
+A good picture is a wall of **light switches**. GPT-2 small has 3,072 of them in every layer, four times the width of the residual stream, which is the usual design.
+
+1. **The first matrix holds 3,072 learned questions.** Each question is itself a vector of 768 numbers. The token's vector is dot-producted with every question, giving 3,072 scores. A high score means "yes, this pattern is present".
+2. **The activation function** decides how much each switch turns on. With ReLU, negative scores become zero, so those switches stay off.
+3. **The second matrix holds a sticky note for each switch.** Each note is another vector of 768 numbers. Every switch adds its note to the output, scaled by how hard it fired. Switches that stayed at zero add nothing.
+
+The sum of the sticky notes is added back onto the token's lane on the conveyor belt. Researchers have described feedforward layers in just this way, as a key-value memory: the first matrix holds the keys, the second holds the values [@geva2021].
+
+Many newer models, including Llama and Gemma, use a **gated** version (SwiGLU or GeGLU) with a third matrix that decides how much of each switch to let through. The idea of learned questions and sticky notes stays the same.
+
+## Which activation functions do transformers use?
+
+Without an activation function, the two matrices of the feedforward layer would collapse into a single matrix, and stacking more layers would add no power. The activation adds a bend (non-linearity), which is what lets the network represent complicated patterns. These are the four you'll meet most often:
+
+- **ReLU (rectified linear unit):** `max(0, x)`. Negative inputs become 0 and positive inputs pass through unchanged. It is simple and fast, used in the original transformer, but a unit that always gets negative inputs stops learning.
+- **GELU (Gaussian error linear unit):** `x · Φ(x)`, where Φ is the bell curve's cumulative probability [@hendrycks2016]. It behaves like a smooth ReLU: large positive inputs pass through, large negative ones go to about zero, and small negative inputs give a small negative output (its lowest value is about −0.17, near x = −0.75). GPT-2 and BERT use GELU.
+- **Sigmoid:** `1 / (1 + e^(−x))`. It squashes any input into the range 0 to 1, so it works well as a "how open is this gate" value. A close relative, SiLU (also called Swish), is `x · sigmoid(x)` and powers the SwiGLU layers in Llama.
+- **Tanh (hyperbolic tangent):** squashes any input into the range −1 to 1 and is centred on zero. GPT-2's code computes GELU with a fast formula that uses tanh.
+
+| Input x | ReLU | GELU   | Sigmoid | Tanh   |
+|--------:|-----:|-------:|--------:|-------:|
+| −2      | 0    | −0.046 | 0.119   | −0.964 |
+| −1      | 0    | −0.159 | 0.269   | −0.762 |
+| 0       | 0    | 0      | 0.5     | 0      |
+| 1       | 1    | 0.841  | 0.731   | 0.762  |
+| 2       | 2    | 1.954  | 0.881   | 0.964  |
+
+: Four activation functions at the same inputs. Sigmoid and tanh flatten out for large inputs, which is why their gradients shrink and why ReLU-style functions are preferred inside deep networks. {.striped}
+
+Softmax is different from these four. They work on one number at a time, while softmax looks at a whole list together.
+
+## Step 5: Layer after layer
+
+The output of one layer is the input of the next. GPT-2 small repeats the attention and feedforward pair 12 times, GPT-2 XL 48 times, and Gemma 2 2B 26 times. Every layer has its own weights, so each can learn different questions, notes and attention patterns.
+
+Roughly speaking, research suggests that earlier layers handle local details such as grammar and nearby words, while later layers build more abstract meaning. By the last layer, the lane for "was" holds a rich summary of everything the sentence has said so far.
+
+## Step 6: How does the model predict the next token?
+
+After the final layer, each lane goes through one more norm and then the **unembedding**: a multiplication that gives a score (a **logit**) for every token in the vocabulary, 50,257 of them in GPT-2. Softmax turns those scores into probabilities.
+
+The lane for "was" holds the prediction for the next token. A well-trained model might give "tired" a high probability, along with options like "hungry" or "sleepy". To keep writing, the model picks one token (the top choice, or a sample from the probabilities), appends it to the text and runs again. That loop is **autoregressive decoding**.
+
+During training, the model makes a prediction at every position at once: after "The", after "The cat", after "The cat sat", and so on. The causal mask makes this fair, because no position can peek at the token it is trying to predict.
+
+## How does an LLM learn? Loss, backpropagation and the learning rate
+
+All those questions, sticky notes and attention matrices start out as random numbers. Nobody writes them by hand. They are learned from text in a loop:
+
+1. **Predict:** run a batch of text through the model and get a probability for each real next token.
+2. **Measure the loss:** the loss at each position is the **cross-entropy**, `−log(probability given to the correct token)`. If the model gave "tired" a probability of 0.62, the loss is 0.48. If it gave only 0.05, the loss is 3.0. Lower is better, and the losses are averaged over every position in the batch.
+3. **Backpropagate:** using the chain rule from calculus, **backpropagation** works backwards from the loss through every layer and computes a **gradient** for every weight: which direction to move it, and how strongly, to reduce the loss. The residual stream helps here, because its additions give the gradient a direct path back to the early layers.
+4. **Update:** an **optimizer**, usually AdamW [@loshchilov2019], moves every weight a small step against its gradient. The size of that step is set by the **learning rate**.
+5. **Repeat** on the next batch, billions of tokens over.
+
+### What is a learning rate schedule?
+
+The learning rate is not fixed. A typical **learning rate schedule** has two phases:
+
+- **Warmup:** the rate starts near zero and rises over the first few hundred or few thousand steps. Early on, the weights are random and the gradients are noisy, so big steps could throw training off course.
+- **Decay:** the rate then shrinks slowly, often along a cosine curve, so that late in training the model makes small, careful adjustments instead of jumping past a good solution.
+
+Over many steps, this loop is what makes "it" learn to look for "cat", and what fills in the questions and sticky notes of every feedforward layer.
+
+## Why this matters for interpretability
+
+Because every layer *adds* to the residual stream instead of replacing it, we can pause the model halfway and read what each lane holds. Techniques such as the logit lens, attention pattern analysis and feature probing all build on the picture in this post. Upcoming posts on this blog use those tools on real open-source models to see what a transformer is "thinking" at each layer.
+
+## Key terms
+
+Token
+: A piece of text, often a word or part of a word, that the model reads as one unit.
+
+Embedding
+: The vector of numbers that represents a token when it enters the model.
+
+Residual stream
+: The running total of vectors, one per token, that every layer reads from and adds to.
+
+Self-attention
+: The step where each token compares its query with the keys of earlier tokens and collects a weighted mix of their values.
+
+Causal mask
+: The rule in a decoder-only transformer that each token can only attend to itself and earlier tokens.
+
+Softmax
+: A function that turns a list of scores into probabilities that are all positive and add up to 1.
+
+Feedforward network (MLP)
+: The per-token block that checks a token against thousands of learned patterns and adds the matching information back.
+
+Activation function
+: The non-linear function, such as ReLU or GELU, applied inside the feedforward network.
+
+Logit
+: The raw score the model gives each vocabulary token before softmax.
+
+Loss (cross-entropy)
+: A measure of how wrong a prediction was: minus the log of the probability given to the correct token.
+
+Backpropagation
+: The method that computes, for every weight, how changing it would change the loss.
+
+Learning rate schedule
+: The plan for how big each training step is over time, usually a warmup followed by a slow decay.
+
+## Frequently asked questions
+
+### What is the difference between an encoder and a decoder transformer?
+
+An encoder lets every token see every other token, which suits understanding a whole text at once (BERT is encoder-only). A decoder uses a causal mask so each token only sees earlier tokens, which suits generating text one token at a time (GPT-style models are decoder-only).
+
+### Is ChatGPT a decoder-only transformer?
+
+The GPT-2 and GPT-3 papers describe decoder-only transformers, and that is the design the GPT family is known for. OpenAI has not published full architecture details for its newest models.
+
+### Why are attention scores divided by the square root of the head size?
+
+Dot products of long vectors can grow large. Large scores push softmax towards giving almost all the weight to one token, which makes learning slow. Dividing by the square root of the head size (8 for a head size of 64) keeps the scores in a range where softmax behaves well.
+
+### Why do transformers need activation functions?
+
+Two matrix multiplications in a row are equivalent to one, so without a non-linear activation the feedforward layer could only learn simple straight-line relationships. The activation function adds the bend that lets the network learn complex patterns.
+
+### What is the difference between ReLU and GELU?
+
+ReLU sets every negative input to exactly zero and passes positive inputs unchanged. GELU is a smooth version: it lets small negative values through slightly (down to about −0.17) and curves gently around zero, which often trains a little better. GPT-2 and BERT use GELU.
+
+### What does temperature do in an LLM?
+
+Temperature divides the final scores before softmax. A low temperature makes the most likely token even more likely, giving focused, repeatable text. A high temperature flattens the probabilities, giving more varied and surprising text.
+
+### How many layers does a large language model have?
+
+It depends on the model: GPT-2 small has 12 layers, GPT-2 XL has 48, and Gemma 2 2B has 26. Larger models generally have more layers and wider residual streams.
+
+## References
+
+::: {#refs}
+:::
