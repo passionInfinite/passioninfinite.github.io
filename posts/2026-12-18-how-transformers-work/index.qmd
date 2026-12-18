@@ -17,6 +17,8 @@ include-in-header:
   - file: schema.html
 ---
 
+![](cover.png){fig-alt="The sentence 'The cat sat because it was tired.' riding a conveyor belt through a stack of transformer blocks, each with a self-attention and a feedforward stage."}
+
 ::: {.callout-tip appearance="simple"}
 ## The short answer
 
