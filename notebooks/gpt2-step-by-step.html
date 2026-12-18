@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>GPT-2, one step at a time – Hardik Patel | Model Interpretability</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-a43a9106707c50f56ffca1b4e7a17db1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-dd5728336f452ad47117ee0b212cb036.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../styles.css">
+<meta property="og:title" content="GPT-2, one step at a time – Hardik Patel | Model Interpretability">
+<meta property="og:description" content="Research notes on AI model visibility and behaviour, using open-source models and interpretability tools.">
+<meta property="og:site_name" content="Hardik Patel | Model Interpretability">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Hardik Patel | Model Interpretability</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/passionInfinite"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/passioninfinite/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="../index.xml"> <i class="bi bi-rss" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#setup" id="toc-setup" class="nav-link active" data-scroll-target="#setup">0. Setup</a></li>
+  <li><a href="#load-openais-gpt-2-weights" id="toc-load-openais-gpt-2-weights" class="nav-link" data-scroll-target="#load-openais-gpt-2-weights">1. Load OpenAI’s GPT-2 weights</a></li>
+  <li><a href="#tokenizer-text-becomes-numbers" id="toc-tokenizer-text-becomes-numbers" class="nav-link" data-scroll-target="#tokenizer-text-becomes-numbers">2. Tokenizer: text becomes numbers</a></li>
+  <li><a href="#embeddings-put-each-token-on-the-conveyor-belt" id="toc-embeddings-put-each-token-on-the-conveyor-belt" class="nav-link" data-scroll-target="#embeddings-put-each-token-on-the-conveyor-belt">3. Embeddings: put each token on the conveyor belt</a></li>
+  <li><a href="#inside-block-0-by-hand" id="toc-inside-block-0-by-hand" class="nav-link" data-scroll-target="#inside-block-0-by-hand">4. Inside block 0, by hand</a>
+  <ul class="collapse">
+  <li><a href="#a.-layernorm" id="toc-a.-layernorm" class="nav-link" data-scroll-target="#a.-layernorm">4a. LayerNorm</a></li>
+  <li><a href="#b.-query-key-and-value" id="toc-b.-query-key-and-value" class="nav-link" data-scroll-target="#b.-query-key-and-value">4b. Query, key and value</a></li>
+  <li><a href="#c.-split-into-12-heads" id="toc-c.-split-into-12-heads" class="nav-link" data-scroll-target="#c.-split-into-12-heads">4c. Split into 12 heads</a></li>
+  <li><a href="#d.-attention-scores" id="toc-d.-attention-scores" class="nav-link" data-scroll-target="#d.-attention-scores">4d. Attention scores</a></li>
+  <li><a href="#e.-the-causal-mask-each-word-only-looks-backwards" id="toc-e.-the-causal-mask-each-word-only-looks-backwards" class="nav-link" data-scroll-target="#e.-the-causal-mask-each-word-only-looks-backwards">4e. The causal mask: each word only looks backwards</a></li>
+  <li><a href="#f.-softmax-turns-scores-into-weights" id="toc-f.-softmax-turns-scores-into-weights" class="nav-link" data-scroll-target="#f.-softmax-turns-scores-into-weights">4f. Softmax turns scores into weights</a></li>
+  <li><a href="#g.-where-does-it-look" id="toc-g.-where-does-it-look" class="nav-link" data-scroll-target="#g.-where-does-it-look">4g. Where does “it” look?</a></li>
+  <li><a href="#h.-weighted-sum-of-the-values" id="toc-h.-weighted-sum-of-the-values" class="nav-link" data-scroll-target="#h.-weighted-sum-of-the-values">4h. Weighted sum of the values</a></li>
+  <li><a href="#i.-output-projection-then-add-it-onto-the-belt" id="toc-i.-output-projection-then-add-it-onto-the-belt" class="nav-link" data-scroll-target="#i.-output-projection-then-add-it-onto-the-belt">4i. Output projection, then add it onto the belt</a></li>
+  <li><a href="#j.-normalize-again-then-the-feedforward-network" id="toc-j.-normalize-again-then-the-feedforward-network" class="nav-link" data-scroll-target="#j.-normalize-again-then-the-feedforward-network">4j. Normalize again, then the feedforward network</a></li>
+  <li><a href="#k.-check-block-0-against-the-library" id="toc-k.-check-block-0-against-the-library" class="nav-link" data-scroll-target="#k.-check-block-0-against-the-library">4k. Check block 0 against the library</a></li>
+  </ul></li>
+  <li><a href="#write-the-block-once-repeat-it-12-times" id="toc-write-the-block-once-repeat-it-12-times" class="nav-link" data-scroll-target="#write-the-block-once-repeat-it-12-times">5. Write the block once, repeat it 12 times</a></li>
+  <li><a href="#the-output-from-the-belt-back-to-words" id="toc-the-output-from-the-belt-back-to-words" class="nav-link" data-scroll-target="#the-output-from-the-belt-back-to-words">6. The output: from the belt back to words</a>
+  <ul class="collapse">
+  <li><a href="#a.-one-last-layernorm" id="toc-a.-one-last-layernorm" class="nav-link" data-scroll-target="#a.-one-last-layernorm">6a. One last LayerNorm</a></li>
+  <li><a href="#b.-multiply-by-the-token-table-flipped" id="toc-b.-multiply-by-the-token-table-flipped" class="nav-link" data-scroll-target="#b.-multiply-by-the-token-table-flipped">6b. Multiply by the token table, flipped</a></li>
+  <li><a href="#c.-softmax-and-the-top-5-next-tokens" id="toc-c.-softmax-and-the-top-5-next-tokens" class="nav-link" data-scroll-target="#c.-softmax-and-the-top-5-next-tokens">6c. Softmax and the top 5 next tokens</a></li>
+  <li><a href="#d.-check-against-the-library" id="toc-d.-check-against-the-library" class="nav-link" data-scroll-target="#d.-check-against-the-library">6d. Check against the library</a></li>
+  </ul></li>
+  <li><a href="#pick-the-next-token-stick-it-on-the-end-and-loop" id="toc-pick-the-next-token-stick-it-on-the-end-and-loop" class="nav-link" data-scroll-target="#pick-the-next-token-stick-it-on-the-end-and-loop">7. Pick the next token, stick it on the end, and loop</a>
+  <ul class="collapse">
+  <li><a href="#try-it-yourself" id="toc-try-it-yourself" class="nav-link" data-scroll-target="#try-it-yourself">Try it yourself</a></li>
+  </ul></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap">Recap</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/passionInfinite/passioninfinite.github.io/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">GPT-2, one step at a time</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="https://colab.research.google.com/github/passionInfinite/passioninfinite.github.io/blob/master/notebooks/gpt2-step-by-step.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" class="img-fluid figure-img"></a></p>
+<figcaption>Open In Colab</figcaption>
+</figure>
+</div>
+<p>This notebook loads the real GPT-2 small weights that OpenAI released in 2019 (124 million numbers) and runs the model <strong>by hand</strong>, one operation per cell, so you can see the numbers at every stage. Nothing is trained here: we only read the weights and do the arithmetic ourselves.</p>
+<p>It follows the same path as the article <a href="https://passioninfinite.com/posts/2026-12-18-how-transformers-work/">How Transformers Work</a>:</p>
+<ol type="1">
+<li><strong>Tokenizer:</strong> text becomes numbers with GPT-2’s byte-pair encoding.</li>
+<li><strong>Embeddings:</strong> a token table plus a position table, added together and placed on the conveyor belt.</li>
+<li><strong>One transformer block</strong>, written out in full: normalize, masked attention (each word only looks backwards), add back onto the belt, normalize again, feedforward with GELU, add back again.</li>
+<li><strong>Repeat the block 12 times.</strong></li>
+<li><strong>Output:</strong> one last normalize, multiply by the same token table flipped, softmax, pick the next token, and loop.</li>
+</ol>
+<p>Along the way we check that our hand-written numbers match the Hugging Face <code>transformers</code> library to within rounding. The library is used only as a place to download the weights and as a reference answer.</p>
+<p>It runs on a plain CPU. In Colab, <strong>Runtime → Run all</strong> takes about a minute.</p>
+<section id="setup" class="level2">
+<h2 class="anchored" data-anchor-id="setup">0. Setup</h2>
+<div id="c549b470" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Colab already has PyTorch. This makes sure the Hugging Face library is there too.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>pip install <span class="op">-</span>q transformers matplotlib</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="5f496370" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch.nn.functional <span class="im">as</span> F</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>torch.set_grad_enabled(<span class="va">False</span>)   <span class="co"># we never train, so no gradients</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>torch.set_printoptions(precision<span class="op">=</span><span class="dv">4</span>, sci_mode<span class="op">=</span><span class="va">False</span>, linewidth<span class="op">=</span><span class="dv">120</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="load-openais-gpt-2-weights" class="level2">
+<h2 class="anchored" data-anchor-id="load-openais-gpt-2-weights">1. Load OpenAI’s GPT-2 weights</h2>
+<p><code>from_pretrained("gpt2")</code> downloads the 124M-parameter GPT-2 small (about 550 MB) from the Hugging Face Hub, which hosts OpenAI’s released checkpoint. We also load GPT-2’s tokenizer, which is the same byte-pair encoding OpenAI shipped with the model.</p>
+<div id="477337a4" class="cell" data-tags="[&quot;load&quot;]">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> transformers <span class="im">import</span> GPT2LMHeadModel, GPT2TokenizerFast</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> GPT2LMHeadModel.from_pretrained(<span class="st">"gpt2"</span>).<span class="bu">eval</span>()</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>tokenizer <span class="op">=</span> GPT2TokenizerFast.from_pretrained(<span class="st">"gpt2"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="6ae243f4" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="op">=</span> model.config</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>n_layer, n_head, d_model <span class="op">=</span> cfg.n_layer, cfg.n_head, cfg.n_embd</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>d_head <span class="op">=</span> d_model <span class="op">//</span> n_head</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"layers: </span><span class="sc">{</span>n_layer<span class="sc">}</span><span class="ss">, heads per layer: </span><span class="sc">{</span>n_head<span class="sc">}</span><span class="ss">, belt width (d_model): </span><span class="sc">{</span>d_model<span class="sc">}</span><span class="ss">, size per head: </span><span class="sc">{</span>d_head<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"vocabulary: </span><span class="sc">{</span>cfg<span class="sc">.</span>vocab_size<span class="sc">}</span><span class="ss"> tokens, longest input: </span><span class="sc">{</span>cfg<span class="sc">.</span>n_positions<span class="sc">}</span><span class="ss"> tokens"</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"total parameters: </span><span class="sc">{</span><span class="bu">sum</span>(p.numel() <span class="cf">for</span> p <span class="kw">in</span> model.parameters())<span class="sc">:,}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>From here on we only use the raw tensors in <code>W</code>, a dictionary from a name to a block of numbers. Here is everything that belongs to the first block. Every one of the 12 blocks has exactly the same set of shapes.</p>
+<p>One quirk: GPT-2 stores its matrices as <strong>(inputs, outputs)</strong>, so in this notebook we always write <code>x @ W + b</code>.</p>
+<div id="e4704a71" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>W <span class="op">=</span> {k: v.<span class="bu">float</span>() <span class="cf">for</span> k, v <span class="kw">in</span> model.state_dict().items()}</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, t <span class="kw">in</span> W.items():</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> name.startswith(<span class="st">"transformer.h.0."</span>) <span class="kw">or</span> <span class="kw">not</span> name.startswith(<span class="st">"transformer.h."</span>):</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:40s}</span><span class="ss"> </span><span class="sc">{</span><span class="bu">tuple</span>(t.shape)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="tokenizer-text-becomes-numbers" class="level2">
+<h2 class="anchored" data-anchor-id="tokenizer-text-becomes-numbers">2. Tokenizer: text becomes numbers</h2>
+<p>We use the sentence from the article, cut just before its last word, so at the end we can ask the model what comes next:</p>
+<blockquote class="blockquote">
+<p>The cat sat because it was …</p>
+</blockquote>
+<p>GPT-2’s tokenizer splits text into pieces from a list of 50,257. Common words are one piece each, and the space in front of a word is part of the piece, so <code>" cat"</code> and <code>"cat"</code> are different tokens.</p>
+<div id="59b275d2" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="st">"The cat sat because it was"</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>ids <span class="op">=</span> tokenizer.encode(text)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>tokens <span class="op">=</span> [tokenizer.decode([i]) <span class="cf">for</span> i <span class="kw">in</span> ids]</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>T <span class="op">=</span> <span class="bu">len</span>(ids)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pos, (i, tok) <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="bu">zip</span>(ids, tokens)):</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"position </span><span class="sc">{</span>pos<span class="sc">}</span><span class="ss">:  id </span><span class="sc">{</span>i<span class="sc">:&gt;5}</span><span class="ss">  -&gt;  </span><span class="sc">{</span>tok<span class="sc">!r}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="embeddings-put-each-token-on-the-conveyor-belt" class="level2">
+<h2 class="anchored" data-anchor-id="embeddings-put-each-token-on-the-conveyor-belt">3. Embeddings: put each token on the conveyor belt</h2>
+<p><strong>Token table (<code>wte</code>)</strong>: one row of 768 numbers per vocabulary entry. Looking up a token is just picking its row.</p>
+<div id="353abf15" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>wte <span class="op">=</span> W[<span class="st">"transformer.wte.weight"</span>]          <span class="co"># (50257, 768)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>tok_emb <span class="op">=</span> wte[ids]                           <span class="co"># (T, 768)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"token table:"</span>, <span class="bu">tuple</span>(wte.shape), <span class="st">"-&gt;  token embeddings:"</span>, <span class="bu">tuple</span>(tok_emb.shape))</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"first 6 numbers of ' cat':"</span>, tok_emb[tokens.index(<span class="st">" cat"</span>), :<span class="dv">6</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p><strong>Position table (<code>wpe</code>)</strong>: one row per position (0 to 1023), so the model knows word order. “The cat sat” and “sat the cat” have the same tokens but different positions.</p>
+<p>We <strong>add</strong> the two. The result is what gets placed on the belt: one lane of 768 numbers per token.</p>
+<div id="0d9ac5fa" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>wpe <span class="op">=</span> W[<span class="st">"transformer.wpe.weight"</span>]          <span class="co"># (1024, 768)</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>pos_emb <span class="op">=</span> wpe[torch.arange(T)]               <span class="co"># (T, 768)</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> tok_emb <span class="op">+</span> pos_emb                        <span class="co"># the conveyor belt, (T, 768)</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>x_start <span class="op">=</span> x.clone()                          <span class="co"># keep a copy of where we began</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"position embeddings:"</span>, <span class="bu">tuple</span>(pos_emb.shape))</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"belt x:"</span>, <span class="bu">tuple</span>(x.shape), <span class="st">" (one lane per token, 768 numbers per lane)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="inside-block-0-by-hand" class="level2">
+<h2 class="anchored" data-anchor-id="inside-block-0-by-hand">4. Inside block 0, by hand</h2>
+<p>Each block does two things to the belt:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> x <span class="op">+</span> attention(norm(x))     <span class="co"># tokens share information</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> x <span class="op">+</span> feedforward(norm(x))   <span class="co"># each token is processed on its own</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>We now write every part of block 0 out in full.</p>
+<section id="a.-layernorm" class="level3">
+<h3 class="anchored" data-anchor-id="a.-layernorm">4a. LayerNorm</h3>
+<p>LayerNorm works on each lane separately: subtract the lane’s mean, divide by its standard deviation, then scale and shift with two learned vectors. It keeps the numbers in a sensible range before the block reads them.</p>
+<div id="0488d253" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> layer_norm(x, weight, bias, eps<span class="op">=</span><span class="fl">1e-5</span>):</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    mean <span class="op">=</span> x.mean(dim<span class="op">=-</span><span class="dv">1</span>, keepdim<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    var <span class="op">=</span> x.var(dim<span class="op">=-</span><span class="dv">1</span>, keepdim<span class="op">=</span><span class="va">True</span>, unbiased<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (x <span class="op">-</span> mean) <span class="op">/</span> torch.sqrt(var <span class="op">+</span> eps) <span class="op">*</span> weight <span class="op">+</span> bias</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> <span class="st">"transformer.h.0."</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>h <span class="op">=</span> layer_norm(x, W[L <span class="op">+</span> <span class="st">"ln_1.weight"</span>], W[L <span class="op">+</span> <span class="st">"ln_1.bias"</span>])</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"before norm, std of each lane:"</span>, x.std(dim<span class="op">=-</span><span class="dv">1</span>))</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"after norm,  std of each lane:"</span>, h.std(dim<span class="op">=-</span><span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="b.-query-key-and-value" class="level3">
+<h3 class="anchored" data-anchor-id="b.-query-key-and-value">4b. Query, key and value</h3>
+<p>One matrix (<code>c_attn</code>) makes all three at once: 768 numbers in, 3 × 768 = 2,304 out. We then cut the result into the query, the key and the value.</p>
+<ul>
+<li><strong>Query:</strong> what this token is looking for.</li>
+<li><strong>Key:</strong> what this token can offer.</li>
+<li><strong>Value:</strong> what it hands over if it gets picked.</li>
+</ul>
+<div id="d4af277f" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>qkv <span class="op">=</span> h <span class="op">@</span> W[L <span class="op">+</span> <span class="st">"attn.c_attn.weight"</span>] <span class="op">+</span> W[L <span class="op">+</span> <span class="st">"attn.c_attn.bias"</span>]     <span class="co"># (T, 2304)</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>q, k, v <span class="op">=</span> qkv.split(d_model, dim<span class="op">=-</span><span class="dv">1</span>)                                   <span class="co"># each (T, 768)</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"qkv:"</span>, <span class="bu">tuple</span>(qkv.shape), <span class="st">"-&gt;  q, k, v:"</span>, <span class="bu">tuple</span>(q.shape), <span class="bu">tuple</span>(k.shape), <span class="bu">tuple</span>(v.shape))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="c.-split-into-12-heads" class="level3">
+<h3 class="anchored" data-anchor-id="c.-split-into-12-heads">4c. Split into 12 heads</h3>
+<p>The 768 numbers are cut into 12 slices of 64. Each slice is one <strong>head</strong>, which does its own attention with its own idea of what to look for.</p>
+<div id="298d2ae8" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> split_heads(t):                          <span class="co"># (T, 768) -&gt; (12, T, 64)</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t.view(T, n_head, d_head).transpose(<span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>qh, kh, vh <span class="op">=</span> split_heads(q), split_heads(k), split_heads(v)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"per-head q, k, v:"</span>, <span class="bu">tuple</span>(qh.shape), <span class="st">"  (heads, tokens, numbers per head)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="d.-attention-scores" class="level3">
+<h3 class="anchored" data-anchor-id="d.-attention-scores">4d. Attention scores</h3>
+<p>Every query is compared with every key by a <strong>dot product</strong>. Each score is divided by √64 = 8 so the numbers don’t get so big that softmax gets stuck. That gives a T × T grid of scores for each of the 12 heads.</p>
+<div id="56b9da8b" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> qh <span class="op">@</span> kh.transpose(<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">2</span>) <span class="op">/</span> math.sqrt(d_head)      <span class="co"># (12, T, T)</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"scores:"</span>, <span class="bu">tuple</span>(scores.shape))</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"head 0, rows = the token asking, columns = the token being looked at:"</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(scores[<span class="dv">0</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="e.-the-causal-mask-each-word-only-looks-backwards" class="level3">
+<h3 class="anchored" data-anchor-id="e.-the-causal-mask-each-word-only-looks-backwards">4e. The causal mask: each word only looks backwards</h3>
+<p>GPT-2 writes left to right, so a token may not look at anything after it. We set every score above the diagonal to −∞, which softmax turns into exactly 0.</p>
+<div id="dacecd54" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>mask <span class="op">=</span> torch.tril(torch.ones(T, T, dtype<span class="op">=</span>torch.<span class="bu">bool</span>))       <span class="co"># True on and below the diagonal</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>masked <span class="op">=</span> scores.masked_fill(<span class="op">~</span>mask, <span class="bu">float</span>(<span class="st">"-inf"</span>))</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(mask.<span class="bu">int</span>())</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"head 0 after masking:"</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(masked[<span class="dv">0</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="f.-softmax-turns-scores-into-weights" class="level3">
+<h3 class="anchored" data-anchor-id="f.-softmax-turns-scores-into-weights">4f. Softmax turns scores into weights</h3>
+<p>Softmax makes every row positive and add up to 1. Each row now says how much attention that token pays to each earlier token.</p>
+<div id="589ff333" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> softmax(s, dim<span class="op">=-</span><span class="dv">1</span>):</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> s <span class="op">-</span> s.<span class="bu">max</span>(dim<span class="op">=</span>dim, keepdim<span class="op">=</span><span class="va">True</span>).values             <span class="co"># subtracting the max avoids overflow</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    e <span class="op">=</span> torch.exp(s)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> e <span class="op">/</span> e.<span class="bu">sum</span>(dim<span class="op">=</span>dim, keepdim<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>att <span class="op">=</span> softmax(masked)                                        <span class="co"># (12, T, T)</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"each row adds up to:"</span>, att[<span class="dv">0</span>].<span class="bu">sum</span>(<span class="op">-</span><span class="dv">1</span>))</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"head 0 weights:"</span>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(att[<span class="dv">0</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="g.-where-does-it-look" class="level3">
+<h3 class="anchored" data-anchor-id="g.-where-does-it-look">4g. Where does “it” look?</h3>
+<p>Here is the row for <strong>“it”</strong> in every head of block 0. It can only see “The”, “cat”, “sat”, “because” and itself.</p>
+<p>Block 0 is the very first layer, so many of its heads do simple jobs, like looking at the previous word or at the first token. Resolving what “it” refers to tends to happen in later layers. We look at those after the loop in section 5.</p>
+<div id="56cac909" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>it <span class="op">=</span> tokens.index(<span class="st">" it"</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>seen <span class="op">=</span> tokens[: it <span class="op">+</span> <span class="dv">1</span>]</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"head  "</span> <span class="op">+</span> <span class="st">""</span>.join(<span class="ss">f"</span><span class="sc">{</span>t<span class="sc">!r:&gt;10}</span><span class="ss">"</span> <span class="cf">for</span> t <span class="kw">in</span> seen))</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> hd <span class="kw">in</span> <span class="bu">range</span>(n_head):</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>hd<span class="sc">:&gt;4}</span><span class="ss">  "</span> <span class="op">+</span> <span class="st">""</span>.join(<span class="ss">f"</span><span class="sc">{</span>att[hd, it, j]<span class="sc">.</span>item()<span class="sc">:&gt;10.2f}</span><span class="ss">"</span> <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(it <span class="op">+</span> <span class="dv">1</span>)))</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"mean  "</span> <span class="op">+</span> <span class="st">""</span>.join(<span class="ss">f"</span><span class="sc">{</span>att[:, it, j]<span class="sc">.</span>mean()<span class="sc">.</span>item()<span class="sc">:&gt;10.2f}</span><span class="ss">"</span> <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(it <span class="op">+</span> <span class="dv">1</span>)))</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>plt.imshow(att[:, it, : it <span class="op">+</span> <span class="dv">1</span>], cmap<span class="op">=</span><span class="st">"Blues"</span>, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>plt.xticks(<span class="bu">range</span>(it <span class="op">+</span> <span class="dv">1</span>), seen)</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>plt.yticks(<span class="bu">range</span>(n_head))</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"head"</span>)</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Block 0: where "it" looks'</span>)</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>plt.colorbar()</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="h.-weighted-sum-of-the-values" class="level3">
+<h3 class="anchored" data-anchor-id="h.-weighted-sum-of-the-values">4h. Weighted sum of the values</h3>
+<p>Each token’s output is its attention weights times the value vectors. Then we glue the 12 heads back together into 768 numbers.</p>
+<div id="5ccdb831" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>head_out <span class="op">=</span> att <span class="op">@</span> vh                                          <span class="co"># (12, T, 64)</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>merged <span class="op">=</span> head_out.transpose(<span class="dv">0</span>, <span class="dv">1</span>).reshape(T, d_model)        <span class="co"># (T, 768)</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"per head:"</span>, <span class="bu">tuple</span>(head_out.shape), <span class="st">"-&gt;  merged:"</span>, <span class="bu">tuple</span>(merged.shape))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="i.-output-projection-then-add-it-onto-the-belt" class="level3">
+<h3 class="anchored" data-anchor-id="i.-output-projection-then-add-it-onto-the-belt">4i. Output projection, then add it onto the belt</h3>
+<p>One more matrix (<code>c_proj</code>) mixes the heads together. Then comes the first <strong>residual add</strong>: the result is added onto each lane. Nothing on the belt is overwritten.</p>
+<div id="4f93e394" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>attn_out <span class="op">=</span> merged <span class="op">@</span> W[L <span class="op">+</span> <span class="st">"attn.c_proj.weight"</span>] <span class="op">+</span> W[L <span class="op">+</span> <span class="st">"attn.c_proj.bias"</span>]   <span class="co"># (T, 768)</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>x_before <span class="op">=</span> x.clone()</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> x <span class="op">+</span> attn_out                                              <span class="co"># residual add #1</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tok, a, b <span class="kw">in</span> <span class="bu">zip</span>(tokens, x_before.norm(dim<span class="op">=-</span><span class="dv">1</span>), attn_out.norm(dim<span class="op">=-</span><span class="dv">1</span>)):</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>tok<span class="sc">!r:&gt;10}</span><span class="ss">: lane size </span><span class="sc">{</span>a<span class="sc">.</span>item()<span class="sc">:7.2f}</span><span class="ss">, attention added </span><span class="sc">{</span>b<span class="sc">.</span>item()<span class="sc">:7.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="j.-normalize-again-then-the-feedforward-network" class="level3">
+<h3 class="anchored" data-anchor-id="j.-normalize-again-then-the-feedforward-network">4j. Normalize again, then the feedforward network</h3>
+<p>Each token now goes through the feedforward network on its own:</p>
+<ol type="1">
+<li><code>c_fc</code> makes 3,072 scores, one per learned question (768 → 3,072).</li>
+<li><strong>GELU</strong> decides how strongly each “switch” turns on. Negative scores mostly become close to zero.</li>
+<li><code>c_proj</code> adds up a “sticky note” for each switch, scaled by how strongly it fired (3,072 → 768).</li>
+</ol>
+<p>GPT-2 uses the tanh version of GELU, written out below.</p>
+<div id="4107dae9" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gelu(z):</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">0.5</span> <span class="op">*</span> z <span class="op">*</span> (<span class="dv">1</span> <span class="op">+</span> torch.tanh(math.sqrt(<span class="dv">2</span> <span class="op">/</span> math.pi) <span class="op">*</span> (z <span class="op">+</span> <span class="fl">0.044715</span> <span class="op">*</span> z <span class="op">**</span> <span class="dv">3</span>)))</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>h2 <span class="op">=</span> layer_norm(x, W[L <span class="op">+</span> <span class="st">"ln_2.weight"</span>], W[L <span class="op">+</span> <span class="st">"ln_2.bias"</span>])</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>pre <span class="op">=</span> h2 <span class="op">@</span> W[L <span class="op">+</span> <span class="st">"mlp.c_fc.weight"</span>] <span class="op">+</span> W[L <span class="op">+</span> <span class="st">"mlp.c_fc.bias"</span>]      <span class="co"># (T, 3072)</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>act <span class="op">=</span> gelu(pre)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>mlp_out <span class="op">=</span> act <span class="op">@</span> W[L <span class="op">+</span> <span class="st">"mlp.c_proj.weight"</span>] <span class="op">+</span> W[L <span class="op">+</span> <span class="st">"mlp.c_proj.bias"</span>]  <span class="co"># (T, 768)</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"switch scores:"</span>, <span class="bu">tuple</span>(pre.shape), <span class="st">"-&gt;  feedforward output:"</span>, <span class="bu">tuple</span>(mlp_out.shape))</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'switches clearly on (&gt; 0.5) for "it": </span><span class="sc">{</span>(act[it] <span class="op">&gt;</span> <span class="fl">0.5</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">.</span>item()<span class="sc">}</span><span class="ss"> of </span><span class="sc">{</span>act<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss">'</span>)</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="fl">2.5</span>))</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>zz <span class="op">=</span> torch.linspace(<span class="op">-</span><span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">200</span>)</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>plt.plot(zz, gelu(zz))</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>plt.axhline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"gray"</span>, lw<span class="op">=</span><span class="fl">0.5</span>)</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"GELU"</span>)</span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="2f53268f" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> x <span class="op">+</span> mlp_out                                               <span class="co"># residual add #2</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"belt after block 0:"</span>, <span class="bu">tuple</span>(x.shape))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="k.-check-block-0-against-the-library" class="level3">
+<h3 class="anchored" data-anchor-id="k.-check-block-0-against-the-library">4k. Check block 0 against the library</h3>
+<p>The library’s own block 0 should give the same belt, up to tiny rounding differences.</p>
+<div id="aabc278a" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>lib_block0 <span class="op">=</span> model.transformer.h[<span class="dv">0</span>](x_start.unsqueeze(<span class="dv">0</span>))</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>lib_block0 <span class="op">=</span> lib_block0[<span class="dv">0</span>] <span class="cf">if</span> <span class="bu">isinstance</span>(lib_block0, <span class="bu">tuple</span>) <span class="cf">else</span> lib_block0</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"largest difference:"</span>, (lib_block0[<span class="dv">0</span>] <span class="op">-</span> x).<span class="bu">abs</span>().<span class="bu">max</span>().item())</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"match:"</span>, torch.allclose(lib_block0[<span class="dv">0</span>], x, atol<span class="op">=</span><span class="fl">1e-4</span>, rtol<span class="op">=</span><span class="fl">1e-4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+</section>
+<section id="write-the-block-once-repeat-it-12-times" class="level2">
+<h2 class="anchored" data-anchor-id="write-the-block-once-repeat-it-12-times">5. Write the block once, repeat it 12 times</h2>
+<p>The code below is the same arithmetic as section 4, packed into a function. Each block reads its own weights by number, <code>transformer.h.0.</code> up to <code>transformer.h.11.</code>.</p>
+<div id="df85be71" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> attention(x, i, return_weights<span class="op">=</span><span class="va">False</span>):</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    L <span class="op">=</span> <span class="ss">f"transformer.h.</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">."</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    T <span class="op">=</span> x.shape[<span class="dv">0</span>]</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> layer_norm(x, W[L <span class="op">+</span> <span class="st">"ln_1.weight"</span>], W[L <span class="op">+</span> <span class="st">"ln_1.bias"</span>])</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    q, k, v <span class="op">=</span> (h <span class="op">@</span> W[L <span class="op">+</span> <span class="st">"attn.c_attn.weight"</span>] <span class="op">+</span> W[L <span class="op">+</span> <span class="st">"attn.c_attn.bias"</span>]).split(d_model, dim<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    q, k, v <span class="op">=</span> (t.view(T, n_head, d_head).transpose(<span class="dv">0</span>, <span class="dv">1</span>) <span class="cf">for</span> t <span class="kw">in</span> (q, k, v))</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    scores <span class="op">=</span> q <span class="op">@</span> k.transpose(<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">2</span>) <span class="op">/</span> math.sqrt(d_head)</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    mask <span class="op">=</span> torch.tril(torch.ones(T, T, dtype<span class="op">=</span>torch.<span class="bu">bool</span>))</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    att <span class="op">=</span> softmax(scores.masked_fill(<span class="op">~</span>mask, <span class="bu">float</span>(<span class="st">"-inf"</span>)))</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> (att <span class="op">@</span> v).transpose(<span class="dv">0</span>, <span class="dv">1</span>).reshape(T, d_model)</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> out <span class="op">@</span> W[L <span class="op">+</span> <span class="st">"attn.c_proj.weight"</span>] <span class="op">+</span> W[L <span class="op">+</span> <span class="st">"attn.c_proj.bias"</span>]</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (out, att) <span class="cf">if</span> return_weights <span class="cf">else</span> out</span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> feedforward(x, i):</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>    L <span class="op">=</span> <span class="ss">f"transformer.h.</span><span class="sc">{</span>i<span class="sc">}</span><span class="ss">."</span></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>    h <span class="op">=</span> layer_norm(x, W[L <span class="op">+</span> <span class="st">"ln_2.weight"</span>], W[L <span class="op">+</span> <span class="st">"ln_2.bias"</span>])</span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> gelu(h <span class="op">@</span> W[L <span class="op">+</span> <span class="st">"mlp.c_fc.weight"</span>] <span class="op">+</span> W[L <span class="op">+</span> <span class="st">"mlp.c_fc.bias"</span>]) <span class="op">@</span> W[L <span class="op">+</span> <span class="st">"mlp.c_proj.weight"</span>] <span class="op">+</span> W[L <span class="op">+</span> <span class="st">"mlp.c_proj.bias"</span>]</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> block(x, i):</span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>    a, att <span class="op">=</span> attention(x, i, return_weights<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> x <span class="op">+</span> a                     <span class="co"># add attention onto the belt</span></span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> x <span class="op">+</span> feedforward(x, i)     <span class="co"># add feedforward onto the belt</span></span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x, att</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="1577ae3b" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> x_start.clone()</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>it_attention <span class="op">=</span> []                 <span class="co"># where "it" looks in each block, averaged over the 12 heads</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n_layer):</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    x, att <span class="op">=</span> block(x, i)</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    it_attention.append(att[:, it, : it <span class="op">+</span> <span class="dv">1</span>].mean(<span class="dv">0</span>))</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"after block </span><span class="sc">{</span>i<span class="sc">:&gt;2}</span><span class="ss">: average lane size </span><span class="sc">{</span>x<span class="sc">.</span>norm(dim<span class="op">=-</span><span class="dv">1</span>)<span class="sc">.</span>mean()<span class="sc">.</span>item()<span class="sc">:8.2f}</span><span class="ss">"</span>)</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>it_attention <span class="op">=</span> torch.stack(it_attention)        <span class="co"># (12 blocks, it+1 tokens)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Notice the lanes keep getting bigger: every block adds something onto the belt and nothing is ever taken away.</p>
+<p>Here is where “it” looks in each of the 12 blocks, averaged over heads. A strong column under “The” is normal: many GPT-2 heads park unused attention on the first token. Look for blocks where “cat” lights up.</p>
+<div id="0895c20e" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">5</span>))</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>plt.imshow(it_attention, cmap<span class="op">=</span><span class="st">"Blues"</span>, vmin<span class="op">=</span><span class="dv">0</span>, vmax<span class="op">=</span><span class="dv">1</span>, aspect<span class="op">=</span><span class="st">"auto"</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>plt.xticks(<span class="bu">range</span>(it <span class="op">+</span> <span class="dv">1</span>), seen)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>plt.yticks(<span class="bu">range</span>(n_layer))</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"block"</span>)</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">'Where "it" looks, per block (mean of 12 heads)'</span>)</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>plt.colorbar()</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>cat <span class="op">=</span> tokens.index(<span class="st">" cat"</span>)</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>best <span class="op">=</span> <span class="bu">int</span>(it_attention[:, cat].argmax())</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'"it" pays the most attention to "cat" in block </span><span class="sc">{</span>best<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>it_attention[best, cat]<span class="sc">.</span>item()<span class="sc">:.0%}</span><span class="ss"> on average across heads'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="the-output-from-the-belt-back-to-words" class="level2">
+<h2 class="anchored" data-anchor-id="the-output-from-the-belt-back-to-words">6. The output: from the belt back to words</h2>
+<section id="a.-one-last-layernorm" class="level3">
+<h3 class="anchored" data-anchor-id="a.-one-last-layernorm">6a. One last LayerNorm</h3>
+<div id="7555d75f" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>x_final <span class="op">=</span> layer_norm(x, W[<span class="st">"transformer.ln_f.weight"</span>], W[<span class="st">"transformer.ln_f.bias"</span>])</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"final belt:"</span>, <span class="bu">tuple</span>(x_final.shape))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="b.-multiply-by-the-token-table-flipped" class="level3">
+<h3 class="anchored" data-anchor-id="b.-multiply-by-the-token-table-flipped">6b. Multiply by the token table, flipped</h3>
+<p>GPT-2 has no separate output matrix. It reuses the token table from step 3, flipped (transposed), so each of the 50,257 tokens gets a score: how well the final lane matches that token’s embedding. This is called <strong>weight tying</strong>.</p>
+<div id="eea53370" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"output matrix is the token table:"</span>, torch.equal(W[<span class="st">"lm_head.weight"</span>], W[<span class="st">"transformer.wte.weight"</span>]))</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>logits <span class="op">=</span> x_final <span class="op">@</span> wte.T                                     <span class="co"># (T, 50257)</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"scores for every position and every token:"</span>, <span class="bu">tuple</span>(logits.shape))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="c.-softmax-and-the-top-5-next-tokens" class="level3">
+<h3 class="anchored" data-anchor-id="c.-softmax-and-the-top-5-next-tokens">6c. Softmax and the top 5 next tokens</h3>
+<p>Only the last lane, the one for “was”, matters for predicting the next word. Softmax turns its 50,257 scores into probabilities.</p>
+<div id="af0bacb7" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>probs <span class="op">=</span> softmax(logits[<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>top <span class="op">=</span> torch.topk(probs, <span class="dv">5</span>)</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>text<span class="sc">!r}</span><span class="ss"> ..."</span>)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p, i <span class="kw">in</span> <span class="bu">zip</span>(top.values, top.indices):</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"   </span><span class="sc">{</span>tokenizer<span class="sc">.</span>decode([<span class="bu">int</span>(i)])<span class="sc">!r:&gt;14}</span><span class="ss">  </span><span class="sc">{</span>p<span class="sc">.</span>item()<span class="sc">:6.1%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="d.-check-against-the-library" class="level3">
+<h3 class="anchored" data-anchor-id="d.-check-against-the-library">6d. Check against the library</h3>
+<p>The whole hand-written model should give the same scores as <code>transformers</code>, for every position and every token.</p>
+<div id="7443abbe" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>lib_logits <span class="op">=</span> model(torch.tensor([ids])).logits[<span class="dv">0</span>]</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"largest difference:"</span>, (lib_logits <span class="op">-</span> logits).<span class="bu">abs</span>().<span class="bu">max</span>().item())</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"match:"</span>, torch.allclose(lib_logits, logits, atol<span class="op">=</span><span class="fl">1e-3</span>, rtol<span class="op">=</span><span class="fl">1e-4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+</section>
+<section id="pick-the-next-token-stick-it-on-the-end-and-loop" class="level2">
+<h2 class="anchored" data-anchor-id="pick-the-next-token-stick-it-on-the-end-and-loop">7. Pick the next token, stick it on the end, and loop</h2>
+<p>That is all text generation is. <code>gpt2_forward</code> below is sections 2 to 6 in a few lines. <strong>Greedy</strong> decoding always takes the most likely token.</p>
+<div id="6f955666" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gpt2_forward(ids):</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    T <span class="op">=</span> <span class="bu">len</span>(ids)</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> W[<span class="st">"transformer.wte.weight"</span>][ids] <span class="op">+</span> W[<span class="st">"transformer.wpe.weight"</span>][torch.arange(T)]</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n_layer):</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>        x, _ <span class="op">=</span> block(x, i)</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> layer_norm(x, W[<span class="st">"transformer.ln_f.weight"</span>], W[<span class="st">"transformer.ln_f.bias"</span>])</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x <span class="op">@</span> W[<span class="st">"transformer.wte.weight"</span>].T</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> generate(prompt, n_new<span class="op">=</span><span class="dv">20</span>):</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>    ids <span class="op">=</span> tokenizer.encode(prompt)</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n_new):</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>        next_id <span class="op">=</span> <span class="bu">int</span>(gpt2_forward(ids)[<span class="op">-</span><span class="dv">1</span>].argmax())   <span class="co"># greedy: take the top token</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>        ids.append(next_id)                             <span class="co"># stick it on the end, and loop</span></span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ids</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>out_ids <span class="op">=</span> generate(text, <span class="dv">20</span>)</span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(tokenizer.decode(out_ids))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The library’s own greedy generation should pick exactly the same tokens.</p>
+<div id="6adbebca" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>lib_ids <span class="op">=</span> model.generate(torch.tensor([ids]), attention_mask<span class="op">=</span>torch.ones(<span class="dv">1</span>, <span class="bu">len</span>(ids), dtype<span class="op">=</span>torch.<span class="bu">long</span>),</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>                         max_new_tokens<span class="op">=</span><span class="dv">20</span>, do_sample<span class="op">=</span><span class="va">False</span>, pad_token_id<span class="op">=</span><span class="dv">50256</span>)[<span class="dv">0</span>].tolist()</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"same tokens as the library:"</span>, lib_ids <span class="op">==</span> out_ids)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="try-it-yourself" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-yourself">Try it yourself</h3>
+<p>Change the prompt, or add a <strong>temperature</strong>: divide the scores by it before softmax and pick at random. Below 1 the top choice gets even more likely; above 1 the choices spread out and the text gets more varied.</p>
+<div id="c5ba6122" class="cell">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sample(prompt, n_new<span class="op">=</span><span class="dv">20</span>, temperature<span class="op">=</span><span class="fl">0.8</span>, seed<span class="op">=</span><span class="dv">0</span>):</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> torch.Generator().manual_seed(seed)</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    ids <span class="op">=</span> tokenizer.encode(prompt)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n_new):</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>        p <span class="op">=</span> softmax(gpt2_forward(ids)[<span class="op">-</span><span class="dv">1</span>] <span class="op">/</span> temperature)</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>        ids.append(<span class="bu">int</span>(torch.multinomial(p, <span class="dv">1</span>, generator<span class="op">=</span>g)))</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> tokenizer.decode(ids)</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sample(<span class="st">"The cat sat because it was"</span>, temperature<span class="op">=</span><span class="fl">0.8</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+</section>
+<section id="recap" class="level2">
+<h2 class="anchored" data-anchor-id="recap">Recap</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Cell</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tokenizer</td>
+<td><code>tokenizer.encode</code></td>
+<td>T token ids</td>
+</tr>
+<tr class="even">
+<td>Embeddings</td>
+<td><code>wte[ids] + wpe[positions]</code></td>
+<td>(T, 768)</td>
+</tr>
+<tr class="odd">
+<td>Block × 12</td>
+<td><code>x + attention(norm(x))</code>, then <code>x + feedforward(norm(x))</code></td>
+<td>(T, 768)</td>
+</tr>
+<tr class="even">
+<td>Final norm</td>
+<td><code>layer_norm(x, ln_f)</code></td>
+<td>(T, 768)</td>
+</tr>
+<tr class="odd">
+<td>Output</td>
+<td><code>x @ wte.T</code>, then softmax</td>
+<td>(T, 50257)</td>
+</tr>
+</tbody>
+</table>
+<p>The belt keeps the same width, 768, from the first block to the last. Everything the model “knows” about a token is whatever the 12 blocks added onto its lane.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/passioninfinite\.com");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/passionInfinite/passioninfinite.github.io/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
