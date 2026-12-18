@@ -10,6 +10,389 @@
 <atom:link href="https://passioninfinite.com/index.xml" rel="self" type="application/rss+xml"/>
 <description>Research notes on AI model visibility and behaviour, using open-source models and interpretability tools.</description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Wed, 18 Nov 2026 02:16:02 GMT</lastBuildDate>
+<lastBuildDate>Fri, 18 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>How Transformers Work: Following One Sentence Through a Decoder-Only LLM</title>
+  <dc:creator>Hardik Patel</dc:creator>
+  <link>https://passioninfinite.com/posts/2026-12-18-how-transformers-work/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<p><img src="https://passioninfinite.com/posts/2026-12-18-how-transformers-work/cover.png" class="img-fluid" alt="The sentence 'The cat sat because it was tired.' riding a conveyor belt through a stack of transformer blocks, each with a self-attention and a feedforward stage."></p>
+<div class="callout callout-style-simple callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>The short answer
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A <strong>decoder-only transformer</strong>, the architecture behind GPT-style large language models (LLMs), reads a sentence as a list of tokens, turns each token into a list of numbers (a vector), and passes those vectors through a stack of identical layers. In every layer, <strong>self-attention</strong> lets each token collect information from the tokens before it, and a <strong>feedforward network</strong> checks each token against thousands of learned patterns and adds what it knows. Each layer adds its result onto a running total called the <strong>residual stream</strong>. At the end, the model scores every token in its vocabulary, <strong>softmax</strong> turns those scores into probabilities, and it predicts the next token. It learns by measuring how wrong that prediction was (the <strong>loss</strong>), using <strong>backpropagation</strong> to work out how much each weight contributed, and nudging every weight by a small step whose size is set by the <strong>learning rate schedule</strong>.</p>
+</div>
+</div>
+<p>This post follows one short sentence through the transformer architecture, one step at a time:</p>
+<blockquote class="blockquote">
+<p><strong>The cat sat because it was tired.</strong></p>
+</blockquote>
+<p>Our goal is to see how the word “it” works out that it means “cat”, how the model turns that into a prediction, and how training slowly shapes all of this. You won’t need more maths than multiplying and adding numbers. Where real models differ from the simple picture, I’ll say so.</p>
+<section id="what-is-a-decoder-only-transformer" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-a-decoder-only-transformer">What is a decoder-only transformer?</h2>
+<p>The <strong>transformer</strong> is a neural network design introduced in 2017 in the paper <em>Attention Is All You Need</em> <span class="citation" data-cites="vaswani2017">(Vaswani et al. 2017)</span>. The original version had two halves: an <strong>encoder</strong> that reads a whole input sentence and a <strong>decoder</strong> that writes an output sentence, which suited translation.</p>
+<p>GPT-style language models keep only the decoder half, which is why they are called <strong>decoder-only transformers</strong>. They have one job: given the tokens so far, predict the next one. Each token is only allowed to look at itself and the tokens before it, never the ones after. That rule is called the <strong>causal mask</strong>, and it is what lets the model write text left to right.</p>
+<p>GPT-2 <span class="citation" data-cites="radford2019">(Radford et al. 2019)</span> and most of today’s open-weight models, such as Llama, Gemma and Qwen, are decoder-only transformers. “Decoding” here simply means generating output one token at a time.</p>
+</section>
+<section id="the-journey-at-a-glance" class="level2">
+<h2 class="anchored" data-anchor-id="the-journey-at-a-glance">The journey at a glance</h2>
+<ol type="1">
+<li><strong>Tokenize:</strong> split the sentence into tokens.</li>
+<li><strong>Embed:</strong> turn each token into a vector.</li>
+<li><strong>Repeat for every layer:</strong> self-attention, then a feedforward network, each adding its result onto the residual stream.</li>
+<li><strong>Unembed and softmax:</strong> score every possible next token and turn the scores into probabilities.</li>
+<li><strong>Pick a token</strong>, append it, and run again.</li>
+</ol>
+<p>I’ll use GPT-2 small for real numbers throughout, because its design is simple and well documented: 12 layers, 12 attention heads per layer, and vectors of 768 numbers.</p>
+</section>
+<section id="step-1-how-does-a-transformer-turn-words-into-numbers" class="level2">
+<h2 class="anchored" data-anchor-id="step-1-how-does-a-transformer-turn-words-into-numbers">Step 1: How does a transformer turn words into numbers?</h2>
+<p>First, a <strong>tokenizer</strong> splits the text into tokens. For our sentence that is roughly one token per word, plus the full stop:</p>
+<p><code>The</code> · <code>cat</code> · <code>sat</code> · <code>because</code> · <code>it</code> · <code>was</code> · <code>tired</code> · <code>.</code></p>
+<p>Real tokenizers sometimes split long or rare words into pieces, and they usually keep the space that comes before a word as part of its token. Each token is then swapped for its ID number in the model’s vocabulary, which has 50,257 entries in GPT-2.</p>
+<p>Next comes the <strong>embedding</strong>. Each ID looks up a row in a big table and gets back a vector: a list of 768 numbers in GPT-2 small. You can think of it as the model’s starting description of that token.</p>
+<p>The model also needs to know word order, because “the cat sat” and “sat the cat” contain the same tokens. GPT-2 adds a learned <strong>position vector</strong> to each token’s embedding. Newer models such as Llama and Gemma use <strong>rotary position embeddings (RoPE)</strong>, which build position into the attention step instead.</p>
+</section>
+<section id="step-2-what-is-the-residual-stream" class="level2">
+<h2 class="anchored" data-anchor-id="step-2-what-is-the-residual-stream">Step 2: What is the residual stream?</h2>
+<p>Picture a <strong>conveyor belt</strong> with one lane per token. The embedding of each token is placed on its lane, and the belt carries all eight lanes through every layer of the model.</p>
+<p>Each layer reads what is on the belt, works something out, and <strong>adds</strong> its result back onto the belt. Nothing is overwritten. In code, one transformer layer is just two additions:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1">x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> attention(norm(x))     <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># tokens share information</span></span>
+<span id="cb1-2">x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> feedforward(norm(x))   <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># each token is processed on its own</span></span></code></pre></div></div>
+<p>This running total is called the <strong>residual stream</strong> <span class="citation" data-cites="elhage2021">(<span class="nocase">Elhage et al.</span> 2021)</span>. Its width never changes: in GPT-2 small every lane holds 768 numbers from the first layer to the last. The <code>norm</code> step (LayerNorm in GPT-2, RMSNorm in Llama and Gemma) rescales the numbers before each block so they stay in a sensible range.</p>
+</section>
+<section id="step-3-how-does-self-attention-work" class="level2">
+<h2 class="anchored" data-anchor-id="step-3-how-does-self-attention-work">Step 3: How does self-attention work?</h2>
+<p>Self-attention is the only step where tokens share information. Let’s watch the token “it”.</p>
+<p>For every token, the attention block makes three new vectors by multiplying the token’s vector by three learned matrices:</p>
+<ul>
+<li><strong>Query:</strong> what this token is looking for. For “it”, something like “which earlier noun could I be referring to?”</li>
+<li><strong>Key:</strong> what this token can offer, like a label on a folder. For “cat”, something like “I’m an animal noun that could be the subject”.</li>
+<li><strong>Value:</strong> the information this token hands over if it gets picked.</li>
+</ul>
+<p>The model then compares the query of “it” with the key of every token it is allowed to see: “The”, “cat”, “sat”, “because” and “it” itself. The comparison is a <strong>dot product</strong>: multiply the two vectors number by number and add everything up. A large result means a good match. Each score is divided by the square root of the vector size used inside the head (64 in GPT-2 small, so it divides by 8), which keeps the scores from growing so big that softmax gets stuck.</p>
+<p>“was”, “tired” and “.” are hidden from “it” by the causal mask, because they come later.</p>
+<section id="worked-example-softmax-on-attention-scores" class="level3">
+<h3 class="anchored" data-anchor-id="worked-example-softmax-on-attention-scores">Worked example: softmax on attention scores</h3>
+<p>Suppose the scaled scores for “it” come out like this. Softmax turns them into weights that are all positive and add up to 1:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Ctext%7Bsoftmax%7D(s_i)%20=%20%5Cfrac%7Be%5E%7Bs_i%7D%7D%7B%5Csum_j%20e%5E%7Bs_j%7D%7D%0A"></p>
+<table class="table-striped caption-top table">
+<caption>The weights may not add up to exactly 1 on screen because of rounding.</caption>
+<thead>
+<tr class="header">
+<th>Token</th>
+<th style="text-align: right;">Score</th>
+<th style="text-align: right;">e^score</th>
+<th style="text-align: right;">Weight (e^score ÷ 28.17)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1.65</td>
+<td style="text-align: right;">0.059 (5.9%)</td>
+</tr>
+<tr class="even">
+<td>cat</td>
+<td style="text-align: right;">3.0</td>
+<td style="text-align: right;">20.09</td>
+<td style="text-align: right;">0.713 (71.3%)</td>
+</tr>
+<tr class="odd">
+<td>sat</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">2.72</td>
+<td style="text-align: right;">0.096 (9.6%)</td>
+</tr>
+<tr class="even">
+<td>because</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.035 (3.5%)</td>
+</tr>
+<tr class="odd">
+<td>it</td>
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">2.72</td>
+<td style="text-align: right;">0.096 (9.6%)</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"><strong>28.17</strong></td>
+<td style="text-align: right;"><strong>1.000</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Notice what the exponential does: “cat” scored only 2 points more than “sat”, but it gets more than seven times the weight. Softmax rewards the winner strongly while still giving every option a little.</p>
+<p>The attention output for “it” is then the <strong>weighted sum of the value vectors</strong>: about 71% of the value of “cat” plus small amounts of the others. That result passes through one more matrix (the output projection) and is <strong>added onto the lane of “it”</strong> on the conveyor belt. From now on, the vector for “it” carries information about the cat.</p>
+</section>
+<section id="what-is-multi-head-attention" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-multi-head-attention">What is multi-head attention?</h3>
+<p>Each layer runs several attention <strong>heads</strong> side by side (12 per layer in GPT-2 small). Each head has its own query, key and value matrices, so each can learn a different kind of lookup: one might track what a pronoun refers to, another might look at the previous token. Their outputs are combined and added to the stream together. Real heads are often messier than this tidy “it finds cat” story, but the mechanics are exactly the ones above.</p>
+</section>
+</section>
+<section id="what-does-softmax-do-in-a-transformer" class="level2">
+<h2 class="anchored" data-anchor-id="what-does-softmax-do-in-a-transformer">What does softmax do in a transformer?</h2>
+<p>Softmax takes a list of any numbers, positive or negative, and turns it into probabilities: every value lands between 0 and 1, and they all add up to 1. A transformer uses it in two places:</p>
+<ol type="1">
+<li><strong>Inside attention</strong>, to turn match scores into weights, as in the example above.</li>
+<li><strong>At the very end</strong>, to turn the score of every vocabulary token into the probability that it comes next.</li>
+</ol>
+<p>Two useful facts. Adding the same number to every score doesn’t change the result, so software subtracts the largest score first to avoid overflow. And dividing the scores by a <strong>temperature</strong> before softmax changes how confident the output is: a temperature below 1 makes the top choice even more likely, and above 1 spreads the probability out, which is why higher temperatures give more varied text.</p>
+</section>
+<section id="step-4-what-does-the-feedforward-layer-do" class="level2">
+<h2 class="anchored" data-anchor-id="step-4-what-does-the-feedforward-layer-do">Step 4: What does the feedforward layer do?</h2>
+<p>After attention, every token goes through a <strong>feedforward network</strong> (also called the MLP block) on its own. No information moves between tokens here.</p>
+<p>A good picture is a wall of <strong>light switches</strong>. GPT-2 small has 3,072 of them in every layer, four times the width of the residual stream, which is the usual design.</p>
+<ol type="1">
+<li><strong>The first matrix holds 3,072 learned questions.</strong> Each question is itself a vector of 768 numbers. The token’s vector is dot-producted with every question, giving 3,072 scores. A high score means “yes, this pattern is present”.</li>
+<li><strong>The activation function</strong> decides how much each switch turns on. With ReLU, negative scores become zero, so those switches stay off.</li>
+<li><strong>The second matrix holds a sticky note for each switch.</strong> Each note is another vector of 768 numbers. Every switch adds its note to the output, scaled by how hard it fired. Switches that stayed at zero add nothing.</li>
+</ol>
+<p>The sum of the sticky notes is added back onto the token’s lane on the conveyor belt. Researchers have described feedforward layers in just this way, as a key-value memory: the first matrix holds the keys, the second holds the values <span class="citation" data-cites="geva2021">(Geva et al. 2021)</span>.</p>
+<p>Many newer models, including Llama and Gemma, use a <strong>gated</strong> version (SwiGLU or GeGLU) with a third matrix that decides how much of each switch to let through. The idea of learned questions and sticky notes stays the same.</p>
+</section>
+<section id="which-activation-functions-do-transformers-use" class="level2">
+<h2 class="anchored" data-anchor-id="which-activation-functions-do-transformers-use">Which activation functions do transformers use?</h2>
+<p>Without an activation function, the two matrices of the feedforward layer would collapse into a single matrix, and stacking more layers would add no power. The activation adds a bend (non-linearity), which is what lets the network represent complicated patterns. These are the four you’ll meet most often:</p>
+<ul>
+<li><strong>ReLU (rectified linear unit):</strong> <code>max(0, x)</code>. Negative inputs become 0 and positive inputs pass through unchanged. It is simple and fast, used in the original transformer, but a unit that always gets negative inputs stops learning.</li>
+<li><strong>GELU (Gaussian error linear unit):</strong> <code>x · Φ(x)</code>, where Φ is the bell curve’s cumulative probability <span class="citation" data-cites="hendrycks2016">(Hendrycks and Gimpel 2016)</span>. It behaves like a smooth ReLU: large positive inputs pass through, large negative ones go to about zero, and small negative inputs give a small negative output (its lowest value is about −0.17, near x = −0.75). GPT-2 and BERT use GELU.</li>
+<li><strong>Sigmoid:</strong> <code>1 / (1 + e^(−x))</code>. It squashes any input into the range 0 to 1, so it works well as a “how open is this gate” value. A close relative, SiLU (also called Swish), is <code>x · sigmoid(x)</code> and powers the SwiGLU layers in Llama.</li>
+<li><strong>Tanh (hyperbolic tangent):</strong> squashes any input into the range −1 to 1 and is centred on zero. GPT-2’s code computes GELU with a fast formula that uses tanh.</li>
+</ul>
+<table class="table-striped caption-top table">
+<caption>Four activation functions at the same inputs. Sigmoid and tanh flatten out for large inputs, which is why their gradients shrink and why ReLU-style functions are preferred inside deep networks.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Input x</th>
+<th style="text-align: right;">ReLU</th>
+<th style="text-align: right;">GELU</th>
+<th style="text-align: right;">Sigmoid</th>
+<th style="text-align: right;">Tanh</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">−2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">−0.046</td>
+<td style="text-align: right;">0.119</td>
+<td style="text-align: right;">−0.964</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">−1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">−0.159</td>
+<td style="text-align: right;">0.269</td>
+<td style="text-align: right;">−0.762</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.841</td>
+<td style="text-align: right;">0.731</td>
+<td style="text-align: right;">0.762</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.954</td>
+<td style="text-align: right;">0.881</td>
+<td style="text-align: right;">0.964</td>
+</tr>
+</tbody>
+</table>
+<p>Softmax is different from these four. They work on one number at a time, while softmax looks at a whole list together.</p>
+</section>
+<section id="step-5-layer-after-layer" class="level2">
+<h2 class="anchored" data-anchor-id="step-5-layer-after-layer">Step 5: Layer after layer</h2>
+<p>The output of one layer is the input of the next. GPT-2 small repeats the attention and feedforward pair 12 times, GPT-2 XL 48 times, and Gemma 2 2B 26 times. Every layer has its own weights, so each can learn different questions, notes and attention patterns.</p>
+<p>Roughly speaking, research suggests that earlier layers handle local details such as grammar and nearby words, while later layers build more abstract meaning. By the last layer, the lane for “was” holds a rich summary of everything the sentence has said so far.</p>
+</section>
+<section id="step-6-how-does-the-model-predict-the-next-token" class="level2">
+<h2 class="anchored" data-anchor-id="step-6-how-does-the-model-predict-the-next-token">Step 6: How does the model predict the next token?</h2>
+<p>After the final layer, each lane goes through one more norm and then the <strong>unembedding</strong>: a multiplication that gives a score (a <strong>logit</strong>) for every token in the vocabulary, 50,257 of them in GPT-2. Softmax turns those scores into probabilities.</p>
+<p>The lane for “was” holds the prediction for the next token. A well-trained model might give “tired” a high probability, along with options like “hungry” or “sleepy”. To keep writing, the model picks one token (the top choice, or a sample from the probabilities), appends it to the text and runs again. That loop is <strong>autoregressive decoding</strong>.</p>
+<p>During training, the model makes a prediction at every position at once: after “The”, after “The cat”, after “The cat sat”, and so on. The causal mask makes this fair, because no position can peek at the token it is trying to predict.</p>
+</section>
+<section id="how-does-an-llm-learn-loss-backpropagation-and-the-learning-rate" class="level2">
+<h2 class="anchored" data-anchor-id="how-does-an-llm-learn-loss-backpropagation-and-the-learning-rate">How does an LLM learn? Loss, backpropagation and the learning rate</h2>
+<p>All those questions, sticky notes and attention matrices start out as random numbers. Nobody writes them by hand. They are learned from text in a loop:</p>
+<ol type="1">
+<li><strong>Predict:</strong> run a batch of text through the model and get a probability for each real next token.</li>
+<li><strong>Measure the loss:</strong> the loss at each position is the <strong>cross-entropy</strong>, <code>−log(probability given to the correct token)</code>. If the model gave “tired” a probability of 0.62, the loss is 0.48. If it gave only 0.05, the loss is 3.0. Lower is better, and the losses are averaged over every position in the batch.</li>
+<li><strong>Backpropagate:</strong> using the chain rule from calculus, <strong>backpropagation</strong> works backwards from the loss through every layer and computes a <strong>gradient</strong> for every weight: which direction to move it, and how strongly, to reduce the loss. The residual stream helps here, because its additions give the gradient a direct path back to the early layers.</li>
+<li><strong>Update:</strong> an <strong>optimizer</strong>, usually AdamW <span class="citation" data-cites="loshchilov2019">(Loshchilov and Hutter 2019)</span>, moves every weight a small step against its gradient. The size of that step is set by the <strong>learning rate</strong>.</li>
+<li><strong>Repeat</strong> on the next batch, billions of tokens over.</li>
+</ol>
+<section id="what-is-a-learning-rate-schedule" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-a-learning-rate-schedule">What is a learning rate schedule?</h3>
+<p>The learning rate is not fixed. A typical <strong>learning rate schedule</strong> has two phases:</p>
+<ul>
+<li><strong>Warmup:</strong> the rate starts near zero and rises over the first few hundred or few thousand steps. Early on, the weights are random and the gradients are noisy, so big steps could throw training off course.</li>
+<li><strong>Decay:</strong> the rate then shrinks slowly, often along a cosine curve, so that late in training the model makes small, careful adjustments instead of jumping past a good solution.</li>
+</ul>
+<p>Over many steps, this loop is what makes “it” learn to look for “cat”, and what fills in the questions and sticky notes of every feedforward layer.</p>
+</section>
+</section>
+<section id="why-this-matters-for-interpretability" class="level2">
+<h2 class="anchored" data-anchor-id="why-this-matters-for-interpretability">Why this matters for interpretability</h2>
+<p>Because every layer <em>adds</em> to the residual stream instead of replacing it, we can pause the model halfway and read what each lane holds. Techniques such as the logit lens, attention pattern analysis and feature probing all build on the picture in this post. Upcoming posts on this blog use those tools on real open-source models to see what a transformer is “thinking” at each layer.</p>
+</section>
+<section id="key-terms" class="level2">
+<h2 class="anchored" data-anchor-id="key-terms">Key terms</h2>
+<dl>
+<dt>Token</dt>
+<dd>
+A piece of text, often a word or part of a word, that the model reads as one unit.
+</dd>
+<dt>Embedding</dt>
+<dd>
+The vector of numbers that represents a token when it enters the model.
+</dd>
+<dt>Residual stream</dt>
+<dd>
+The running total of vectors, one per token, that every layer reads from and adds to.
+</dd>
+<dt>Self-attention</dt>
+<dd>
+The step where each token compares its query with the keys of earlier tokens and collects a weighted mix of their values.
+</dd>
+<dt>Causal mask</dt>
+<dd>
+The rule in a decoder-only transformer that each token can only attend to itself and earlier tokens.
+</dd>
+<dt>Softmax</dt>
+<dd>
+A function that turns a list of scores into probabilities that are all positive and add up to 1.
+</dd>
+<dt>Feedforward network (MLP)</dt>
+<dd>
+The per-token block that checks a token against thousands of learned patterns and adds the matching information back.
+</dd>
+<dt>Activation function</dt>
+<dd>
+The non-linear function, such as ReLU or GELU, applied inside the feedforward network.
+</dd>
+<dt>Logit</dt>
+<dd>
+The raw score the model gives each vocabulary token before softmax.
+</dd>
+<dt>Loss (cross-entropy)</dt>
+<dd>
+A measure of how wrong a prediction was: minus the log of the probability given to the correct token.
+</dd>
+<dt>Backpropagation</dt>
+<dd>
+The method that computes, for every weight, how changing it would change the loss.
+</dd>
+<dt>Learning rate schedule</dt>
+<dd>
+The plan for how big each training step is over time, usually a warmup followed by a slow decay.
+</dd>
+</dl>
+</section>
+<section id="frequently-asked-questions" class="level2">
+<h2 class="anchored" data-anchor-id="frequently-asked-questions">Frequently asked questions</h2>
+<section id="what-is-the-difference-between-an-encoder-and-a-decoder-transformer" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-the-difference-between-an-encoder-and-a-decoder-transformer">What is the difference between an encoder and a decoder transformer?</h3>
+<p>An encoder lets every token see every other token, which suits understanding a whole text at once (BERT is encoder-only). A decoder uses a causal mask so each token only sees earlier tokens, which suits generating text one token at a time (GPT-style models are decoder-only).</p>
+</section>
+<section id="is-chatgpt-a-decoder-only-transformer" class="level3">
+<h3 class="anchored" data-anchor-id="is-chatgpt-a-decoder-only-transformer">Is ChatGPT a decoder-only transformer?</h3>
+<p>The GPT-2 and GPT-3 papers describe decoder-only transformers, and that is the design the GPT family is known for. OpenAI has not published full architecture details for its newest models.</p>
+</section>
+<section id="why-are-attention-scores-divided-by-the-square-root-of-the-head-size" class="level3">
+<h3 class="anchored" data-anchor-id="why-are-attention-scores-divided-by-the-square-root-of-the-head-size">Why are attention scores divided by the square root of the head size?</h3>
+<p>Dot products of long vectors can grow large. Large scores push softmax towards giving almost all the weight to one token, which makes learning slow. Dividing by the square root of the head size (8 for a head size of 64) keeps the scores in a range where softmax behaves well.</p>
+</section>
+<section id="why-do-transformers-need-activation-functions" class="level3">
+<h3 class="anchored" data-anchor-id="why-do-transformers-need-activation-functions">Why do transformers need activation functions?</h3>
+<p>Two matrix multiplications in a row are equivalent to one, so without a non-linear activation the feedforward layer could only learn simple straight-line relationships. The activation function adds the bend that lets the network learn complex patterns.</p>
+</section>
+<section id="what-is-the-difference-between-relu-and-gelu" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-the-difference-between-relu-and-gelu">What is the difference between ReLU and GELU?</h3>
+<p>ReLU sets every negative input to exactly zero and passes positive inputs unchanged. GELU is a smooth version: it lets small negative values through slightly (down to about −0.17) and curves gently around zero, which often trains a little better. GPT-2 and BERT use GELU.</p>
+</section>
+<section id="what-does-temperature-do-in-an-llm" class="level3">
+<h3 class="anchored" data-anchor-id="what-does-temperature-do-in-an-llm">What does temperature do in an LLM?</h3>
+<p>Temperature divides the final scores before softmax. A low temperature makes the most likely token even more likely, giving focused, repeatable text. A high temperature flattens the probabilities, giving more varied and surprising text.</p>
+</section>
+<section id="how-many-layers-does-a-large-language-model-have" class="level3">
+<h3 class="anchored" data-anchor-id="how-many-layers-does-a-large-language-model-have">How many layers does a large language model have?</h3>
+<p>It depends on the model: GPT-2 small has 12 layers, GPT-2 XL has 48, and Gemma 2 2B has 26. Larger models generally have more layers and wider residual streams.</p>
+</section>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-elhage2021" class="csl-entry">
+<span class="nocase">Elhage, Nelson, Neel Nanda, Catherine Olsson, et al.</span> 2021. <span>“A Mathematical Framework for Transformer Circuits.”</span> <em>Transformer Circuits Thread</em>. <a href="https://transformer-circuits.pub/2021/framework/index.html">https://transformer-circuits.pub/2021/framework/index.html</a>.
+</div>
+<div id="ref-geva2021" class="csl-entry">
+Geva, Mor, Roei Schuster, Jonathan Berant, and Omer Levy. 2021. <span>“Transformer Feed-Forward Layers Are Key-Value Memories.”</span> <em>Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing</em>. <a href="https://arxiv.org/abs/2012.14913">https://arxiv.org/abs/2012.14913</a>.
+</div>
+<div id="ref-hendrycks2016" class="csl-entry">
+Hendrycks, Dan, and Kevin Gimpel. 2016. <span>“Gaussian Error Linear Units (GELUs).”</span> <em>arXiv Preprint arXiv:1606.08415</em>. <a href="https://arxiv.org/abs/1606.08415">https://arxiv.org/abs/1606.08415</a>.
+</div>
+<div id="ref-loshchilov2019" class="csl-entry">
+Loshchilov, Ilya, and Frank Hutter. 2019. <span>“Decoupled Weight Decay Regularization.”</span> <em>International Conference on Learning Representations</em>. <a href="https://arxiv.org/abs/1711.05101">https://arxiv.org/abs/1711.05101</a>.
+</div>
+<div id="ref-radford2019" class="csl-entry">
+Radford, Alec, Jeffrey Wu, Rewon Child, David Luan, Dario Amodei, and Ilya Sutskever. 2019. <em>Language Models Are Unsupervised Multitask Learners</em>. OpenAI. <a href="https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf">https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf</a>.
+</div>
+<div id="ref-vaswani2017" class="csl-entry">
+Vaswani, Ashish, Noam Shazeer, Niki Parmar, et al. 2017. <span>“Attention Is All You Need.”</span> <em>Advances in Neural Information Processing Systems</em>. <a href="https://arxiv.org/abs/1706.03762">https://arxiv.org/abs/1706.03762</a>.
+</div>
+</div>
+
+
+<!-- -->
+
+</section>
+
+ ]]></description>
+  <category>transformers</category>
+  <category>self-attention</category>
+  <category>llm-basics</category>
+  <category>explainer</category>
+  <guid>https://passioninfinite.com/posts/2026-12-18-how-transformers-work/</guid>
+  <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://passioninfinite.com/posts/2026-12-18-how-transformers-work/cover.png" medium="image" type="image/png" height="76" width="144"/>
+</item>
 </channel>
 </rss>
