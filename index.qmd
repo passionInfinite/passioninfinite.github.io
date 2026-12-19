@@ -1,5 +1,5 @@
 ---
-pagetitle: "Hardik Patel | Model Interpretability"
+pagetitle: "Hardik Patel | My path into AI safety"
 page-layout: full
 title-block-banner: false
 toc: false
@@ -26,16 +26,16 @@ listing:
 ::: {.hero-grid}
 ::: {.hero-copy}
 ::: {.hero-kicker}
-Model interpretability · Secure AI · Open research
+AI safety · Interpretability · Learning in public
 :::
 
-# Intelligence we can trust, because we can see inside it
+# I'm moving from AI security into AI safety
 
-AI is becoming the brain behind systems that read, decide and act for us. I believe that power has to be secure from the inside out. I'm working toward that by opening up open-source models, one problem statement at a time, and sharing everything I learn so the community can build on it.
+I build agentic AI for security at work. Doing that taught me we can watch what an AI agent does, but we can't yet see why the model chose it. AI safety is the field working on that question, and I'm making my way into it, starting with interpretability: looking inside models to understand their decisions. This site is my notebook, with what I'm learning, the code behind it, and where I'm still unsure.
 
 ::: {.hero-actions}
-[Read the vision](#the-vision){.btn .btn-primary}
-[Latest posts](#latest-posts){.btn .btn-outline-secondary}
+[My path into AI safety](#my-path){.btn .btn-primary}
+[Why it matters to me](#the-gap){.btn .btn-outline-secondary}
 :::
 :::
 
@@ -57,7 +57,7 @@ AI is becoming the brain behind systems that read, decide and act for us. I beli
 :::
 
 ::: {.reveal}
-## We can watch the agent. We can't ask the model why. {#the-gap .big}
+## Why AI safety: we can watch the agent, but we can't ask the model why {#the-gap .big}
 
 ::: {.editorial}
 AI agents now read files, call tools and take actions. We've built good ways to watch them: tracing with OpenTelemetry, logs, metrics, guardrails, sandboxes and human review. All of it is necessary, and none of it goes away.
@@ -66,7 +66,7 @@ But all of it answers the same kind of question: **what happened, when, how long
 
 The decision happens inside the model, and today that part is a black box. Even asking the model to explain itself is no guarantee, because the explanation it writes doesn't always reflect what actually drove its choice.
 
-Building security agents at work made this concrete for me. When an agent calls a finding exploitable, or decides to skip one, I can read its output but not its reasoning. For security work, that isn't good enough.
+Building security agents at work made this concrete for me. When an agent calls a finding exploitable, or decides to skip one, I can read its output but not its reasoning. For security work, that isn't good enough, and as these systems get more capable, it matters well beyond security. That gap is what pulled me toward AI safety.
 :::
 :::
 
@@ -91,12 +91,12 @@ Building security agents at work made this concrete for me. When an agent calls 
 :::
 
 ::: {.reveal}
-## Secure the brain, not just the perimeter {#the-vision .big}
+## Where I want to contribute: understanding the model itself {#the-vision .big}
 
 ::: {.editorial}
 Most of the security tooling around AI agents works on the outside of the model: filter what goes in, restrict what comes out, watch everything in between. These layers are essential, and I want every one of them to stay.
 
-But I think we also need to change where we aim. The model is the brain of these systems. If we want **secure actions**, we need to understand, and eventually shape, how the brain arrives at them, not only catch the bad ones afterwards. That is what interpretability is: the science of looking inside a model. It is the domain where I believe I can contribute the most.
+But I think we also need to change where we aim. The model is the brain of these systems. If we want **secure actions**, we need to understand, and eventually shape, how the brain arrives at them, not only catch the bad ones afterwards. That is what interpretability is: the science of looking inside a model. It is the part of AI safety where I believe my background lets me contribute the most, and it's where I'm focusing my learning.
 :::
 :::
 
@@ -118,6 +118,35 @@ But I think we also need to change where we aim. The model is the brain of these
 
 ::: {.editorial .small-note}
 Interpretability is young. Today's tools explain pieces of what a model does, not all of it. That is why every post here shows its method, its code and its limits.
+:::
+:::
+
+::: {.reveal}
+## My path into AI safety {#my-path .big}
+
+::: {.editorial}
+I'm coming to this from outside machine learning research. My background is security engineering and building agentic AI systems, not training models. So I'm starting with the foundations and learning in public, with every step written up and its code shared, so you can see exactly where I am.
+:::
+
+::: {.pillars}
+::: {.pillar}
+### Where I'm starting from
+A background in security engineering, and now leading agentic AI work for vulnerability discovery and remediation. That gives me the questions. I'm building the ML skills to answer them.
+:::
+
+::: {.pillar}
+### What I've done so far
+[How Transformers Work](posts/2026-12-18-how-transformers-work/), a plain-English walkthrough of a decoder-only model, and a [GPT-2 notebook](notebooks/gpt2-step-by-step.ipynb) that runs the real weights by hand, one operation at a time.
+:::
+
+::: {.pillar}
+### What I'm learning next
+3Blue1Brown's neural network series and Andrej Karpathy's Neural Networks: Zero to Hero, then my first small interpretability experiments on open-source models.
+:::
+:::
+
+::: {.editorial .small-note}
+I'm early in this, and I'll get things wrong. If you work in AI safety and see a mistake or a better place to start, I'd really like to hear it.
 :::
 :::
 
@@ -153,7 +182,7 @@ An assistant that grows alongside a researcher for years, and that they can rely
 :::
 
 ::: {.reveal}
-## What I build in AI {.section-title}
+## What I bring from my day job {.section-title}
 
 In my day job I lead a shift-left security transformation built on agentic AI: pipelines that take a product from **vulnerability discovery to automated remediation**, while keeping thousands of developers in the loop without breaking their flow. The aim is to scale it across a large engineering organization, and to get ready for a world where AI increasingly finds and exploits vulnerabilities on its own.
 
@@ -183,7 +212,9 @@ Slow, manual security processes turned into coordinated multi-agent pipelines, w
 :::
 
 ::: {.reveal}
-## What I research {.section-title}
+## Safety questions I want to work on {.section-title}
+
+These are the questions that drew me to interpretability. I haven't published results on them yet. They're where I'm heading, one experiment at a time.
 
 ::: {.pillars}
 ::: {.pillar}
@@ -214,10 +245,10 @@ Tracing a bad behaviour back to the training data behind it, finding and removin
 :::
 
 ::: {.reveal}
-## Let's build this in the open {#join .big}
+## Learn alongside me {#join .big}
 
 ::: {.editorial}
-I'm learning and sharing in public, with code anyone can run on a laptop. If this vision resonates with you, there are a few ways to take part.
+I'm learning AI safety in public, with code anyone can run on a laptop. Whether you're finding your own way in or already working in the field, there are a few ways to take part.
 :::
 
 ::: {.pillars}
@@ -227,8 +258,8 @@ Every post ships its code. Run it, break it, and tell me what you find.
 :::
 
 ::: {.pillar}
-### Suggest a problem
-Know a behaviour that deserves a look inside the model? [Open an issue](https://github.com/passionInfinite/passioninfinite.github.io/issues/new) with the question.
+### Suggest a problem or a reading
+Know a behaviour that deserves a look inside the model, or something I should read next? [Open an issue](https://github.com/passionInfinite/passioninfinite.github.io/issues/new) and tell me.
 :::
 
 ::: {.pillar}
@@ -239,7 +270,7 @@ Subscribe through [RSS](index.xml), or connect on [LinkedIn](https://www.linkedi
 :::
 
 ::: {.toolbox}
-**Toolbox:** TransformerLens · SAELens · nnsight · Gemma Scope · Quarto. **Models:** Gemma 2, Llama, Qwen, Pythia, all on an Apple Silicon MacBook.
+**Tools I'm learning:** TransformerLens · SAELens · nnsight · Gemma Scope · Quarto. **Models:** Gemma 2, Llama, Qwen, Pythia, all on an Apple Silicon MacBook.
 
 Views are my own.
 :::
