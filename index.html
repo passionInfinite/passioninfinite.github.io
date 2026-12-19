@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Hardik Patel | Model Interpretability</title>
+<title>Hardik Patel | My path into AI safety – Hardik Patel | Model Interpretability</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -132,7 +132,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="styles.css">
-<link rel="alternate" type="application/rss+xml" title="Hardik Patel | Model Interpretability" href="index.xml" data-external="1"><meta property="og:title" content="Hardik Patel | Model Interpretability">
+<link rel="alternate" type="application/rss+xml" title="Hardik Patel | Model Interpretability" href="index.xml" data-external="1"><meta property="og:title" content="Hardik Patel | My path into AI safety">
 <meta property="og:description" content="Research notes on AI model visibility and behaviour, using open-source models and interpretability tools.">
 <meta property="og:site_name" content="Hardik Patel | Model Interpretability">
 </head>
@@ -194,13 +194,13 @@ window.Quarto = {
 <div class="hero-grid">
 <div class="hero-copy">
 <div class="hero-kicker">
-<p>Model interpretability · Secure AI · Open research</p>
+<p>AI safety · Interpretability · Learning in public</p>
 </div>
-<section id="intelligence-we-can-trust-because-we-can-see-inside-it" class="level1">
-<h1>Intelligence we can trust, because we can see inside it</h1>
-<p>AI is becoming the brain behind systems that read, decide and act for us. I believe that power has to be secure from the inside out. I’m working toward that by opening up open-source models, one problem statement at a time, and sharing everything I learn so the community can build on it.</p>
+<section id="im-moving-from-ai-security-into-ai-safety" class="level1">
+<h1>I’m moving from AI security into AI safety</h1>
+<p>I build agentic AI for security at work. Doing that taught me we can watch what an AI agent does, but we can’t yet see why the model chose it. AI safety is the field working on that question, and I’m making my way into it, starting with interpretability: looking inside models to understand their decisions. This site is my notebook, with what I’m learning, the code behind it, and where I’m still unsure.</p>
 <div class="hero-actions">
-<p><a href="#the-vision" class="btn btn-primary">Read the vision</a> <a href="#latest-posts" class="btn btn-outline-secondary">Latest posts</a></p>
+<p><a href="#my-path" class="btn btn-primary">My path into AI safety</a> <a href="#the-gap" class="btn btn-outline-secondary">Why it matters to me</a></p>
 </div>
 </section>
 </div>
@@ -219,12 +219,12 @@ window.Quarto = {
 </div>
 </div>
 <section id="the-gap" class="level2 big reveal">
-<h2 class="big anchored" data-anchor-id="the-gap">We can watch the agent. We can’t ask the model why.</h2>
+<h2 class="big anchored" data-anchor-id="the-gap">Why AI safety: we can watch the agent, but we can’t ask the model why</h2>
 <div class="editorial">
 <p>AI agents now read files, call tools and take actions. We’ve built good ways to watch them: tracing with OpenTelemetry, logs, metrics, guardrails, sandboxes and human review. All of it is necessary, and none of it goes away.</p>
 <p>But all of it answers the same kind of question: <strong>what happened, when, how long, and which tool.</strong> None of it can answer the one that matters most when something goes wrong: <strong>why did the model decide to take that action?</strong></p>
 <p>The decision happens inside the model, and today that part is a black box. Even asking the model to explain itself is no guarantee, because the explanation it writes doesn’t always reflect what actually drove its choice.</p>
-<p>Building security agents at work made this concrete for me. When an agent calls a finding exploitable, or decides to skip one, I can read its output but not its reasoning. For security work, that isn’t good enough.</p>
+<p>Building security agents at work made this concrete for me. When an agent calls a finding exploitable, or decides to skip one, I can read its output but not its reasoning. For security work, that isn’t good enough, and as these systems get more capable, it matters well beyond security. That gap is what pulled me toward AI safety.</p>
 </div>
 </section>
 <div class="reveal">
@@ -245,10 +245,10 @@ window.Quarto = {
 </div>
 </div>
 <section id="the-vision" class="level2 big reveal">
-<h2 class="big anchored" data-anchor-id="the-vision">Secure the brain, not just the perimeter</h2>
+<h2 class="big anchored" data-anchor-id="the-vision">Where I want to contribute: understanding the model itself</h2>
 <div class="editorial">
 <p>Most of the security tooling around AI agents works on the outside of the model: filter what goes in, restrict what comes out, watch everything in between. These layers are essential, and I want every one of them to stay.</p>
-<p>But I think we also need to change where we aim. The model is the brain of these systems. If we want <strong>secure actions</strong>, we need to understand, and eventually shape, how the brain arrives at them, not only catch the bad ones afterwards. That is what interpretability is: the science of looking inside a model. It is the domain where I believe I can contribute the most.</p>
+<p>But I think we also need to change where we aim. The model is the brain of these systems. If we want <strong>secure actions</strong>, we need to understand, and eventually shape, how the brain arrives at them, not only catch the bad ones afterwards. That is what interpretability is: the science of looking inside a model. It is the part of AI safety where I believe my background lets me contribute the most, and it’s where I’m focusing my learning.</p>
 </div>
 </section>
 <div class="reveal">
@@ -268,6 +268,29 @@ window.Quarto = {
 <p>Interpretability is young. Today’s tools explain pieces of what a model does, not all of it. That is why every post here shows its method, its code and its limits.</p>
 </div>
 </div>
+<section id="my-path" class="level2 big reveal">
+<h2 class="big anchored" data-anchor-id="my-path">My path into AI safety</h2>
+<div class="editorial">
+<p>I’m coming to this from outside machine learning research. My background is security engineering and building agentic AI systems, not training models. So I’m starting with the foundations and learning in public, with every step written up and its code shared, so you can see exactly where I am.</p>
+</div>
+<div class="pillars">
+<section id="where-im-starting-from" class="level3 pillar">
+<h3 class="anchored" data-anchor-id="where-im-starting-from">Where I’m starting from</h3>
+<p>A background in security engineering, and now leading agentic AI work for vulnerability discovery and remediation. That gives me the questions. I’m building the ML skills to answer them.</p>
+</section>
+<section id="what-ive-done-so-far" class="level3 pillar">
+<h3 class="anchored" data-anchor-id="what-ive-done-so-far">What I’ve done so far</h3>
+<p><a href="posts/2026-12-18-how-transformers-work/">How Transformers Work</a>, a plain-English walkthrough of a decoder-only model, and a <a href="./notebooks/gpt2-step-by-step.html">GPT-2 notebook</a> that runs the real weights by hand, one operation at a time.</p>
+</section>
+<section id="what-im-learning-next" class="level3 pillar">
+<h3 class="anchored" data-anchor-id="what-im-learning-next">What I’m learning next</h3>
+<p>3Blue1Brown’s neural network series and Andrej Karpathy’s Neural Networks: Zero to Hero, then my first small interpretability experiments on open-source models.</p>
+</section>
+</div>
+<div class="editorial small-note">
+<p>I’m early in this, and I’ll get things wrong. If you work in AI safety and see a mistake or a better place to start, I’d really like to hear it.</p>
+</div>
+</section>
 <section id="the-promise" class="level2 big reveal">
 <h2 class="big anchored" data-anchor-id="the-promise">A lifelong research partner, if we can trust it</h2>
 <div class="editorial">
@@ -292,8 +315,8 @@ window.Quarto = {
 <p><strong>Where I stand.</strong> I stay out of the AI-slop debate. What people do with these models depends on the person and the use case, and that isn’t mine to police. I focus on what I can work on: making the model itself something we can inspect and trust.</p>
 </div>
 </section>
-<section id="what-i-build-in-ai" class="level2 section-title reveal">
-<h2 class="section-title anchored" data-anchor-id="what-i-build-in-ai">What I build in AI</h2>
+<section id="what-i-bring-from-my-day-job" class="level2 section-title reveal">
+<h2 class="section-title anchored" data-anchor-id="what-i-bring-from-my-day-job">What I bring from my day job</h2>
 <p>In my day job I lead a shift-left security transformation built on agentic AI: pipelines that take a product from <strong>vulnerability discovery to automated remediation</strong>, while keeping thousands of developers in the loop without breaking their flow. The aim is to scale it across a large engineering organization, and to get ready for a world where AI increasingly finds and exploits vulnerabilities on its own.</p>
 <p>I’m also a co-founder of <a href="https://dayalign.com">DayAlign</a>.</p>
 <div class="pillars">
@@ -315,8 +338,9 @@ window.Quarto = {
 </section>
 </div>
 </section>
-<section id="what-i-research" class="level2 section-title reveal">
-<h2 class="section-title anchored" data-anchor-id="what-i-research">What I research</h2>
+<section id="safety-questions-i-want-to-work-on" class="level2 section-title reveal">
+<h2 class="section-title anchored" data-anchor-id="safety-questions-i-want-to-work-on">Safety questions I want to work on</h2>
+<p>These are the questions that drew me to interpretability. I haven’t published results on them yet. They’re where I’m heading, one experiment at a time.</p>
 <div class="pillars">
 <section id="where-knowledge-lives" class="level3 pillar">
 <h3 class="anchored" data-anchor-id="where-knowledge-lives">Where knowledge lives</h3>
@@ -340,7 +364,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="latest-posts">Latest posts</h2>
 <div id="listing-posts-list" class="quarto-listing quarto-listing-container-grid">
 <div class="list grid quarto-listing-cols-3">
-<div class="g-col-1" data-index="0" data-categories="dHJhbnNmb3JtZXJzJTJDc2VsZi1hdHRlbnRpb24lMkNsbG0tYmFzaWNzJTJDZXhwbGFpbmVy" data-listing-date-sort="1797552000000" data-listing-file-modified-sort="1797697865077" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="17" data-listing-word-count-sort="3332">
+<div class="g-col-1" data-index="0" data-categories="dHJhbnNmb3JtZXJzJTJDc2VsZi1hdHRlbnRpb24lMkNsbG0tYmFzaWNzJTJDZXhwbGFpbmVy" data-listing-date-sort="1797552000000" data-listing-file-modified-sort="1797700758813" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="17" data-listing-word-count-sort="3332">
 <a href="./posts/2026-12-18-how-transformers-work/index.html" class="quarto-grid-link no-external-icon">
 <div class="quarto-grid-item card h-100 card-left">
 <div class="card-body post-contents">
@@ -375,18 +399,18 @@ Dec 18, 2026
 </div>
 </section>
 <section id="join" class="level2 big reveal">
-<h2 class="big anchored" data-anchor-id="join">Let’s build this in the open</h2>
+<h2 class="big anchored" data-anchor-id="join">Learn alongside me</h2>
 <div class="editorial">
-<p>I’m learning and sharing in public, with code anyone can run on a laptop. If this vision resonates with you, there are a few ways to take part.</p>
+<p>I’m learning AI safety in public, with code anyone can run on a laptop. Whether you’re finding your own way in or already working in the field, there are a few ways to take part.</p>
 </div>
 <div class="pillars">
 <section id="reproduce-a-post" class="level3 pillar">
 <h3 class="anchored" data-anchor-id="reproduce-a-post">Reproduce a post</h3>
 <p>Every post ships its code. Run it, break it, and tell me what you find.</p>
 </section>
-<section id="suggest-a-problem" class="level3 pillar">
-<h3 class="anchored" data-anchor-id="suggest-a-problem">Suggest a problem</h3>
-<p>Know a behaviour that deserves a look inside the model? <a href="https://github.com/passionInfinite/passioninfinite.github.io/issues/new">Open an issue</a> with the question.</p>
+<section id="suggest-a-problem-or-a-reading" class="level3 pillar">
+<h3 class="anchored" data-anchor-id="suggest-a-problem-or-a-reading">Suggest a problem or a reading</h3>
+<p>Know a behaviour that deserves a look inside the model, or something I should read next? <a href="https://github.com/passionInfinite/passioninfinite.github.io/issues/new">Open an issue</a> and tell me.</p>
 </section>
 <section id="follow-along" class="level3 pillar">
 <h3 class="anchored" data-anchor-id="follow-along">Follow along</h3>
@@ -395,7 +419,7 @@ Dec 18, 2026
 </div>
 </section>
 <div class="toolbox">
-<p><strong>Toolbox:</strong> TransformerLens · SAELens · nnsight · Gemma Scope · Quarto. <strong>Models:</strong> Gemma 2, Llama, Qwen, Pythia, all on an Apple Silicon MacBook.</p>
+<p><strong>Tools I’m learning:</strong> TransformerLens · SAELens · nnsight · Gemma Scope · Quarto. <strong>Models:</strong> Gemma 2, Llama, Qwen, Pythia, all on an Apple Silicon MacBook.</p>
 <p>Views are my own.</p>
 </div>
 <script src="viz.js" defer=""></script>

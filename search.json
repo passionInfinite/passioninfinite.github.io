@@ -2,58 +2,65 @@
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "Intelligence we can trust, because we can see inside it",
+    "title": "I’m moving from AI security into AI safety",
     "section": "",
-    "text": "Model interpretability · Secure AI · Open research\n\n\n\nAI is becoming the brain behind systems that read, decide and act for us. I believe that power has to be secure from the inside out. I’m working toward that by opening up open-source models, one problem statement at a time, and sharing everything I learn so the community can build on it.\n\nRead the vision Latest posts\n\n\n\n\n\n  \n  Drag to rotate\n  \n    \n      Closed box\n      Open the box\n    \n  \n\nPrompt in, action out. What happens in between is a black box."
+    "text": "AI safety · Interpretability · Learning in public\n\n\n\nI build agentic AI for security at work. Doing that taught me we can watch what an AI agent does, but we can’t yet see why the model chose it. AI safety is the field working on that question, and I’m making my way into it, starting with interpretability: looking inside models to understand their decisions. This site is my notebook, with what I’m learning, the code behind it, and where I’m still unsure.\n\nMy path into AI safety Why it matters to me\n\n\n\n\n\n  \n  Drag to rotate\n  \n    \n      Closed box\n      Open the box\n    \n  \n\nPrompt in, action out. What happens in between is a black box."
   },
   {
     "objectID": "index.html#the-gap",
     "href": "index.html#the-gap",
-    "title": "Intelligence we can trust, because we can see inside it",
-    "section": "We can watch the agent. We can’t ask the model why.",
-    "text": "We can watch the agent. We can’t ask the model why.\n\nAI agents now read files, call tools and take actions. We’ve built good ways to watch them: tracing with OpenTelemetry, logs, metrics, guardrails, sandboxes and human review. All of it is necessary, and none of it goes away.\nBut all of it answers the same kind of question: what happened, when, how long, and which tool. None of it can answer the one that matters most when something goes wrong: why did the model decide to take that action?\nThe decision happens inside the model, and today that part is a black box. Even asking the model to explain itself is no guarantee, because the explanation it writes doesn’t always reflect what actually drove its choice.\nBuilding security agents at work made this concrete for me. When an agent calls a finding exploitable, or decides to skip one, I can read its output but not its reasoning. For security work, that isn’t good enough."
+    "title": "I’m moving from AI security into AI safety",
+    "section": "Why AI safety: we can watch the agent, but we can’t ask the model why",
+    "text": "Why AI safety: we can watch the agent, but we can’t ask the model why\n\nAI agents now read files, call tools and take actions. We’ve built good ways to watch them: tracing with OpenTelemetry, logs, metrics, guardrails, sandboxes and human review. All of it is necessary, and none of it goes away.\nBut all of it answers the same kind of question: what happened, when, how long, and which tool. None of it can answer the one that matters most when something goes wrong: why did the model decide to take that action?\nThe decision happens inside the model, and today that part is a black box. Even asking the model to explain itself is no guarantee, because the explanation it writes doesn’t always reflect what actually drove its choice.\nBuilding security agents at work made this concrete for me. When an agent calls a finding exploitable, or decides to skip one, I can read its output but not its reasoning. For security work, that isn’t good enough, and as these systems get more capable, it matters well beyond security. That gap is what pulled me toward AI safety."
   },
   {
     "objectID": "index.html#the-vision",
     "href": "index.html#the-vision",
-    "title": "Intelligence we can trust, because we can see inside it",
-    "section": "Secure the brain, not just the perimeter",
-    "text": "Secure the brain, not just the perimeter\n\nMost of the security tooling around AI agents works on the outside of the model: filter what goes in, restrict what comes out, watch everything in between. These layers are essential, and I want every one of them to stay.\nBut I think we also need to change where we aim. The model is the brain of these systems. If we want secure actions, we need to understand, and eventually shape, how the brain arrives at them, not only catch the bad ones afterwards. That is what interpretability is: the science of looking inside a model. It is the domain where I believe I can contribute the most."
+    "title": "I’m moving from AI security into AI safety",
+    "section": "Where I want to contribute: understanding the model itself",
+    "text": "Where I want to contribute: understanding the model itself\n\nMost of the security tooling around AI agents works on the outside of the model: filter what goes in, restrict what comes out, watch everything in between. These layers are essential, and I want every one of them to stay.\nBut I think we also need to change where we aim. The model is the brain of these systems. If we want secure actions, we need to understand, and eventually shape, how the brain arrives at them, not only catch the bad ones afterwards. That is what interpretability is: the science of looking inside a model. It is the part of AI safety where I believe my background lets me contribute the most, and it’s where I’m focusing my learning."
+  },
+  {
+    "objectID": "index.html#my-path",
+    "href": "index.html#my-path",
+    "title": "I’m moving from AI security into AI safety",
+    "section": "My path into AI safety",
+    "text": "My path into AI safety\n\nI’m coming to this from outside machine learning research. My background is security engineering and building agentic AI systems, not training models. So I’m starting with the foundations and learning in public, with every step written up and its code shared, so you can see exactly where I am.\n\n\n\nWhere I’m starting from\nA background in security engineering, and now leading agentic AI work for vulnerability discovery and remediation. That gives me the questions. I’m building the ML skills to answer them.\n\n\nWhat I’ve done so far\nHow Transformers Work, a plain-English walkthrough of a decoder-only model, and a GPT-2 notebook that runs the real weights by hand, one operation at a time.\n\n\nWhat I’m learning next\n3Blue1Brown’s neural network series and Andrej Karpathy’s Neural Networks: Zero to Hero, then my first small interpretability experiments on open-source models.\n\n\n\nI’m early in this, and I’ll get things wrong. If you work in AI safety and see a mistake or a better place to start, I’d really like to hear it."
   },
   {
     "objectID": "index.html#the-promise",
     "href": "index.html#the-promise",
-    "title": "Intelligence we can trust, because we can see inside it",
+    "title": "I’m moving from AI security into AI safety",
     "section": "A lifelong research partner, if we can trust it",
     "text": "A lifelong research partner, if we can trust it\n\nIf models produce secure, trustworthy actions, I believe this technology can change how we do science: researchers chasing long-standing diseases, open problems and breakthroughs faster, with a tireless helper beside them for their whole career.\nThat future only arrives if we can trust the intelligence we hand the work to. Security isn’t a brake on it. It’s what makes it possible.\n\n\n\nLong-standing diseases\nHelping researchers explore more ideas, faster, on problems that have resisted us for decades.\n\n\nOpen scientific problems\nA patient collaborator for the hardest questions, in labs and at kitchen tables alike.\n\n\nA helper for a whole career\nAn assistant that grows alongside a researcher for years, and that they can rely on.\n\n\n\nWhere I stand. I stay out of the AI-slop debate. What people do with these models depends on the person and the use case, and that isn’t mine to police. I focus on what I can work on: making the model itself something we can inspect and trust."
   },
   {
-    "objectID": "index.html#what-i-build-in-ai",
-    "href": "index.html#what-i-build-in-ai",
-    "title": "Intelligence we can trust, because we can see inside it",
-    "section": "What I build in AI",
-    "text": "What I build in AI\nIn my day job I lead a shift-left security transformation built on agentic AI: pipelines that take a product from vulnerability discovery to automated remediation, while keeping thousands of developers in the loop without breaking their flow. The aim is to scale it across a large engineering organization, and to get ready for a world where AI increasingly finds and exploits vulnerabilities on its own.\nI’m also a co-founder of DayAlign.\n\n\nA harness for finding vulnerabilities\nSpecialized agents that discover vulnerabilities, triage them and simulate exploitation, so problems are found before attackers find them.\n\n\nAgent-to-agent workflows\nUsing the A2A protocol, agents hand off work asynchronously, pause for human review at critical decisions, and resume without losing context.\n\n\nMCP servers for developer tools\nAgents connected to live scan results, vulnerability databases and risk context at the point of coding, working from current data instead of stale context.\n\n\nHumans in the loop\nSlow, manual security processes turned into coordinated multi-agent pipelines, with people reviewing the decisions that matter."
+    "objectID": "index.html#what-i-bring-from-my-day-job",
+    "href": "index.html#what-i-bring-from-my-day-job",
+    "title": "I’m moving from AI security into AI safety",
+    "section": "What I bring from my day job",
+    "text": "What I bring from my day job\nIn my day job I lead a shift-left security transformation built on agentic AI: pipelines that take a product from vulnerability discovery to automated remediation, while keeping thousands of developers in the loop without breaking their flow. The aim is to scale it across a large engineering organization, and to get ready for a world where AI increasingly finds and exploits vulnerabilities on its own.\nI’m also a co-founder of DayAlign.\n\n\nA harness for finding vulnerabilities\nSpecialized agents that discover vulnerabilities, triage them and simulate exploitation, so problems are found before attackers find them.\n\n\nAgent-to-agent workflows\nUsing the A2A protocol, agents hand off work asynchronously, pause for human review at critical decisions, and resume without losing context.\n\n\nMCP servers for developer tools\nAgents connected to live scan results, vulnerability databases and risk context at the point of coding, working from current data instead of stale context.\n\n\nHumans in the loop\nSlow, manual security processes turned into coordinated multi-agent pipelines, with people reviewing the decisions that matter."
   },
   {
-    "objectID": "index.html#what-i-research",
-    "href": "index.html#what-i-research",
-    "title": "Intelligence we can trust, because we can see inside it",
-    "section": "What I research",
-    "text": "What I research\n\n\nWhere knowledge lives\nTracing at which layer a model “knows” a fact, and what it was considering before.\n\n\nWhy models behave as they do\nFinding the internal features and circuits behind refusals, sycophancy and mistakes.\n\n\nSteering and control\nTesting whether changing what’s inside a model changes what it does.\n\n\nCatching bad training data\nTracing a bad behaviour back to the training data behind it, finding and removing the internal features it created, and labeling that data so the next training run doesn’t bring it back."
+    "objectID": "index.html#safety-questions-i-want-to-work-on",
+    "href": "index.html#safety-questions-i-want-to-work-on",
+    "title": "I’m moving from AI security into AI safety",
+    "section": "Safety questions I want to work on",
+    "text": "Safety questions I want to work on\nThese are the questions that drew me to interpretability. I haven’t published results on them yet. They’re where I’m heading, one experiment at a time.\n\n\nWhere knowledge lives\nTracing at which layer a model “knows” a fact, and what it was considering before.\n\n\nWhy models behave as they do\nFinding the internal features and circuits behind refusals, sycophancy and mistakes.\n\n\nSteering and control\nTesting whether changing what’s inside a model changes what it does.\n\n\nCatching bad training data\nTracing a bad behaviour back to the training data behind it, finding and removing the internal features it created, and labeling that data so the next training run doesn’t bring it back."
   },
   {
     "objectID": "index.html#latest-posts",
     "href": "index.html#latest-posts",
-    "title": "Intelligence we can trust, because we can see inside it",
+    "title": "I’m moving from AI security into AI safety",
     "section": "Latest posts",
     "text": "Latest posts\n\n\n\n\n\n\n\nHow Transformers Work: Following One Sentence Through a Decoder-Only LLM\n\n17 min\n\n\ntransformers\n\nself-attention\n\nllm-basics\n\nexplainer\n\n\n\nA plain-English walkthrough of the decoder-only transformer: embeddings, self-attention, softmax, feedforward layers, activations, and how backprop trains it.\n\n\n\nDec 18, 2026\n\n\n\n\n\n\nThe first post is on its way."
   },
   {
     "objectID": "index.html#join",
     "href": "index.html#join",
-    "title": "Intelligence we can trust, because we can see inside it",
-    "section": "Let’s build this in the open",
-    "text": "Let’s build this in the open\n\nI’m learning and sharing in public, with code anyone can run on a laptop. If this vision resonates with you, there are a few ways to take part.\n\n\n\nReproduce a post\nEvery post ships its code. Run it, break it, and tell me what you find.\n\n\nSuggest a problem\nKnow a behaviour that deserves a look inside the model? Open an issue with the question.\n\n\nFollow along\nSubscribe through RSS, or connect on LinkedIn."
+    "title": "I’m moving from AI security into AI safety",
+    "section": "Learn alongside me",
+    "text": "Learn alongside me\n\nI’m learning AI safety in public, with code anyone can run on a laptop. Whether you’re finding your own way in or already working in the field, there are a few ways to take part.\n\n\n\nReproduce a post\nEvery post ships its code. Run it, break it, and tell me what you find.\n\n\nSuggest a problem or a reading\nKnow a behaviour that deserves a look inside the model, or something I should read next? Open an issue and tell me.\n\n\nFollow along\nSubscribe through RSS, or connect on LinkedIn."
   },
   {
     "objectID": "about.html",
