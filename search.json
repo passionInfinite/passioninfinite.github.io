@@ -28,13 +28,6 @@
     "text": "A lifelong research partner, if we can trust it\n\nIf models produce secure, trustworthy actions, I believe this technology can change how we do science: researchers chasing long-standing diseases, open problems and breakthroughs faster, with a tireless helper beside them for their whole career.\nThat future only arrives if we can trust the intelligence we hand the work to. Security isn’t a brake on it. It’s what makes it possible.\n\n\n\nLong-standing diseases\nHelping researchers explore more ideas, faster, on problems that have resisted us for decades.\n\n\nOpen scientific problems\nA patient collaborator for the hardest questions, in labs and at kitchen tables alike.\n\n\nA helper for a whole career\nAn assistant that grows alongside a researcher for years, and that they can rely on.\n\n\n\nWhere I stand. I stay out of the AI-slop debate. What people do with these models depends on the person and the use case, and that isn’t mine to police. I focus on what I can work on: making the model itself something we can inspect and trust."
   },
   {
-    "objectID": "index.html#my-journey",
-    "href": "index.html#my-journey",
-    "title": "Intelligence we can trust, because we can see inside it",
-    "section": "My journey",
-    "text": "My journey\n\n\n01\n\nFull-stack engineer\nStartups and large organizations alike: web products built end to end, from a video-editing platform to business-formation tools.\n\n\n\n02\n\nCloud engineer\nInfrastructure-as-code (Terraform, Ansible) for a health information exchange, cutting environment setup from months to 40 minutes.\n\n\n\n03\n\nAI engineer\nLLM agents for healthcare practices, then agentic AI for application security at enterprise scale. Co-founder of DayAlign.\n\n\n\n04\n\nModel interpretability\nLooking inside the model itself, to understand why it does what it does."
-  },
-  {
     "objectID": "index.html#what-i-build-in-ai",
     "href": "index.html#what-i-build-in-ai",
     "title": "Intelligence we can trust, because we can see inside it",
