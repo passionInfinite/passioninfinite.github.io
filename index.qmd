@@ -153,40 +153,6 @@ An assistant that grows alongside a researcher for years, and that they can rely
 :::
 
 ::: {.reveal}
-## My journey {.section-title}
-
-::: {.journey}
-::: {.step}
-[01]{.step-num}
-
-### Full-stack engineer
-Startups and large organizations alike: web products built end to end, from a video-editing platform to business-formation tools.
-:::
-
-::: {.step}
-[02]{.step-num}
-
-### Cloud engineer
-Infrastructure-as-code (Terraform, Ansible) for a health information exchange, cutting environment setup from months to 40 minutes.
-:::
-
-::: {.step}
-[03]{.step-num}
-
-### AI engineer
-LLM agents for healthcare practices, then agentic AI for application security at enterprise scale. Co-founder of [DayAlign](https://dayalign.com).
-:::
-
-::: {.step .step-now}
-[04]{.step-num}
-
-### Model interpretability
-Looking inside the model itself, to understand *why* it does what it does.
-:::
-:::
-:::
-
-::: {.reveal}
 ## What I build in AI {.section-title}
 
 In my day job I lead a shift-left security transformation built on agentic AI: pipelines that take a product from **vulnerability discovery to automated remediation**, while keeping thousands of developers in the loop without breaking their flow. The aim is to scale it across a large engineering organization, and to get ready for a world where AI increasingly finds and exploits vulnerabilities on its own.
