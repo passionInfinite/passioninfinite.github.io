@@ -53,7 +53,7 @@
     "href": "index.html#latest-posts",
     "title": "I’m moving from AI security into AI safety",
     "section": "Latest posts",
-    "text": "Latest posts\n\n\n\n\n\n\n\nHow Transformers Work: Following One Sentence Through a Decoder-Only LLM\n\n17 min\n\n\ntransformers\n\nself-attention\n\nllm-basics\n\nexplainer\n\n\n\nA plain-English walkthrough of the decoder-only transformer: embeddings, self-attention, softmax, feedforward layers, activations, and how backprop trains it.\n\n\n\nDec 18, 2026\n\n\n\n\n\n\nThe first post is on its way."
+    "text": "Latest posts\n\n\n\n\n\n\n\nLooped Transformers: Same Layers, More Thinking\n\n7 min\n\n\ntransformers\n\nlooped-transformers\n\nlatent-reasoning\n\ninterpretability\n\n\n\nWhat looped transformers are, how Ouro reuses one stack of layers up to four times per token, how its exit gate decides when to stop, and why it matters for interpretability.\n\n\n\nDec 27, 2026\n\n\n\n\n\n\n\n\n\n\nHow Transformers Work: Following One Sentence Through a Decoder-Only LLM\n\n17 min\n\n\ntransformers\n\nself-attention\n\nllm-basics\n\nexplainer\n\n\n\nA plain-English walkthrough of the decoder-only transformer: embeddings, self-attention, softmax, feedforward layers, activations, and how backprop trains it.\n\n\n\nDec 18, 2026\n\n\n\n\n\n\nThe first post is on its way."
   },
   {
     "objectID": "index.html#join",
@@ -63,11 +63,81 @@
     "text": "Learn alongside me\n\nI’m learning AI safety in public, with code anyone can run on a laptop. Whether you’re finding your own way in or already working in the field, there are a few ways to take part.\n\n\n\nReproduce a post\nEvery post ships its code. Run it, break it, and tell me what you find.\n\n\nSuggest a problem or a reading\nKnow a behaviour that deserves a look inside the model, or something I should read next? Open an issue and tell me.\n\n\nFollow along\nSubscribe through RSS, or connect on LinkedIn."
   },
   {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
+    "objectID": "posts/2026-12-27-looped-transformers/index.html",
+    "href": "posts/2026-12-27-looped-transformers/index.html",
+    "title": "Looped Transformers: Same Layers, More Thinking",
     "section": "",
-    "text": "This blog documents independent research on AI model visibility: understanding what language models represent internally and why they behave the way they do.\nEvery post starts from a concrete problem statement, tests it with interpretability tools (TransformerLens, SAELens, nnsight, Gemma Scope) on open-source models, and ships the full code so anyone can reproduce it.\nAll experiments run locally on a MacBook (Apple Silicon, 48 GB)."
+    "text": "Have you heard about looped transformers recently? What exactly are they? Let’s break it down.\nI’ve been spending my time trying to open up language models and see what happens inside them, layer by layer. Most of that work assumes one simple shape: a prompt goes in at the bottom, climbs a stack of layers once, and a word comes out at the top. Looped transformers break that assumption, and I think they matter a lot for anyone who cares about interpretability."
+  },
+  {
+    "objectID": "posts/2026-12-27-looped-transformers/index.html#the-standard-transformer-one-trip-up-the-stack",
+    "href": "posts/2026-12-27-looped-transformers/index.html#the-standard-transformer-one-trip-up-the-stack",
+    "title": "Looped Transformers: Same Layers, More Thinking",
+    "section": "The standard transformer: one trip up the stack",
+    "text": "The standard transformer: one trip up the stack\nTake GPT-2 small (Radford et al. 2019). It has 12 layers, and each one is a block with two steps:\n\nAttention: each token looks at the other tokens and pulls in what it needs.\nMLP: each token is processed on its own, through a small neural network.\n\nEvery one of those 12 blocks has its own weights. A token goes up through all 12 once, and that’s it. Easy question or hard question, it gets exactly the same amount of computation."
+  },
+  {
+    "objectID": "posts/2026-12-27-looped-transformers/index.html#the-looped-transformer-same-block-many-trips",
+    "href": "posts/2026-12-27-looped-transformers/index.html#the-looped-transformer-same-block-many-trips",
+    "title": "Looped Transformers: Same Layers, More Thinking",
+    "section": "The looped transformer: same block, many trips",
+    "text": "The looped transformer: same block, many trips\nA looped transformer stores its layers once and runs the token through them again and again, with the same weights each time. The output of the top feeds back in at the bottom, and the hidden state carries forward, so each pass refines what the last one built instead of starting over.\nThe clearest recent example is Ouro, from a team led by ByteDance Seed with several universities (Zhu et al. 2025). The 1.4B Ouro model has 24 layers and runs that whole stack up to 4 times per token. Trained on 7.7 trillion tokens, the 1.4B and 2.6B Ouro models match the benchmark results of models up to about 12B parameters.\nOther designs loop only part of the model. A common layout keeps a few normal layers at the start to read the input, loops a small group in the middle, and keeps a few at the end to produce the word."
+  },
+  {
+    "objectID": "posts/2026-12-27-looped-transformers/index.html#why-loop-at-all",
+    "href": "posts/2026-12-27-looped-transformers/index.html#why-loop-at-all",
+    "title": "Looped Transformers: Same Layers, More Thinking",
+    "section": "Why loop at all?",
+    "text": "Why loop at all?\nMore depth, same weights. Looping gets you the effect of a deeper model without storing more parameters. That’s a big win for memory, which matters on a laptop or a phone. It is not a free win on speed, though. Every loop is a full pass, so four loops cost roughly what four times the layers would.\nThinking without writing. Chain of thought makes a model write out its reasoning, and that burns a lot of tokens. A looped model can do some of that work inside, on each pass, without writing anything. That’s what “latent reasoning” means. The token count stays the same; the cost moves to compute per token.\nEffort that adapts. A simple prompt like “hi there” might need two passes. A hard math problem might use all four. A standard model can’t do this, because it always runs every layer."
+  },
+  {
+    "objectID": "posts/2026-12-27-looped-transformers/index.html#the-exit-gate-when-to-stop-thinking",
+    "href": "posts/2026-12-27-looped-transformers/index.html#the-exit-gate-when-to-stop-thinking",
+    "title": "Looped Transformers: Same Layers, More Thinking",
+    "section": "The exit gate: when to stop thinking",
+    "text": "The exit gate: when to stop thinking\nAfter each pass, a small gate looks at the token’s hidden state and outputs a number between zero and one, the chance of stopping at this step. Those chances add up across passes, and once the running total crosses a threshold, the token stops looping.\nIn Ouro, the gate is learned, not hand-written, in two stages:\n\nDuring pre-training, the gate is trained together with the model. An entropy term keeps it from collapsing into always running every loop.\nThen the model is frozen and only the gate is trained. Its target comes from how much the loss actually improved from one pass to the next. If another pass barely helps, the gate learns to stop.\n\nOne detail I find important: the gate isn’t measuring whether the answer is right. It’s estimating whether another pass will change much. A token can be wrong and still stop, if more loops wouldn’t fix it.\nThe training also puts a loss on every pass, not just the last one. So every trip around the loop is pushed to be useful on its own."
+  },
+  {
+    "objectID": "posts/2026-12-27-looped-transformers/index.html#the-catches",
+    "href": "posts/2026-12-27-looped-transformers/index.html#the-catches",
+    "title": "Looped Transformers: Same Layers, More Thinking",
+    "section": "The catches",
+    "text": "The catches\nOverthinking is real. Ouro was trained with 4 passes. When the authors pushed it to 5 through 8, benchmark scores peaked at 4 and then dropped. (Interestingly, its safety scores kept improving on those extra passes.) That’s a big reason the exit gate matters.\nMemory for the KV cache. Done naively, each pass keeps its own cache of past tokens, which for a 4-pass model means 4 times the memory. Ouro found a partial fix: while generating, reusing just the last pass’s cache keeps accuracy almost unchanged and cuts that memory by 4 times. Reading in the prompt still needs separate caches.\nAnswers can flip. Because each pass rewrites the hidden state, the model’s best guess can change between passes. Pass one says “Paris”, pass two drifts, pass three may come back. Training with a loss on every pass discourages this, but it doesn’t rule it out."
+  },
+  {
+    "objectID": "posts/2026-12-27-looped-transformers/index.html#why-this-matters-for-looking-inside-the-model",
+    "href": "posts/2026-12-27-looped-transformers/index.html#why-this-matters-for-looking-inside-the-model",
+    "title": "Looped Transformers: Same Layers, More Thinking",
+    "section": "Why this matters for looking inside the model",
+    "text": "Why this matters for looking inside the model\nThis is the part I care about most. With chain of thought, the reasoning is at least written in words we can read, even if those words aren’t always faithful to what the model really used. In a looped model, much of the reasoning lives in vectors between passes, where nobody can simply read it.\nThat makes interpretability harder, but also more useful. Take the logit lens, which projects each layer’s hidden state onto the vocabulary to see what the model would say at that point. In a standard model it gives you one row: layer 1 to layer 12. In a looped model it becomes a grid of passes by layers. You can watch exactly where the model changes its mind, and catch a later pass overwriting a right answer.\nThe Ouro authors even report that the model’s looped reasoning lines up more closely with its final answers than written chain of thought does. If that holds up, the hidden passes might be a more honest window into the model than the text it writes."
+  },
+  {
+    "objectID": "posts/2026-12-27-looped-transformers/index.html#not-a-new-idea-but-a-new-moment",
+    "href": "posts/2026-12-27-looped-transformers/index.html#not-a-new-idea-but-a-new-moment",
+    "title": "Looped Transformers: Same Layers, More Thinking",
+    "section": "Not a new idea, but a new moment",
+    "text": "Not a new idea, but a new moment\nLooping isn’t new. Google’s Universal Transformers tried it back in 2018 (Dehghani et al. 2019), and the Ouro paper calls that work its starting point. What’s changed is the pressure around it. Making models bigger keeps getting more expensive, and hard reasoning seems to need more steps of thinking. Looping offers more depth from the same weights, and more thinking without more tokens.\nIf latent reasoning becomes the norm, opening up the model gets harder and more important at the same time. That’s exactly where I want to be looking."
+  },
+  {
+    "objectID": "posts/2026-12-27-looped-transformers/index.html#key-terms",
+    "href": "posts/2026-12-27-looped-transformers/index.html#key-terms",
+    "title": "Looped Transformers: Same Layers, More Thinking",
+    "section": "Key terms",
+    "text": "Key terms\n\nLooped transformer\n\nA transformer that runs the same layers several times per token, with shared weights, instead of passing through each layer once.\n\nLatent reasoning\n\nReasoning that happens inside the model’s hidden states rather than in written-out tokens.\n\nExit gate\n\nA small learned layer that decides after each pass whether a token should stop looping.\n\nKV cache\n\nThe stored keys and values of earlier tokens, kept so the model doesn’t recompute them for every new token.\n\nLogit lens\n\nA technique that projects a hidden state onto the vocabulary to see which word the model would predict at that point."
+  },
+  {
+    "objectID": "posts/2026-12-27-looped-transformers/index.html#frequently-asked-questions",
+    "href": "posts/2026-12-27-looped-transformers/index.html#frequently-asked-questions",
+    "title": "Looped Transformers: Same Layers, More Thinking",
+    "section": "Frequently asked questions",
+    "text": "Frequently asked questions\n\nWhat is a looped transformer?\nA looped transformer reuses the same stack of layers several times for each token, with the same weights on every pass. The hidden state carries forward, so each pass refines the previous one.\n\n\nIs a looped transformer faster than a standard transformer?\nNot usually. It saves memory because it stores fewer weights, but each loop is a full pass, so four loops cost about as much compute as four times the layers.\n\n\nHow does a looped transformer decide when to stop?\nIn Ouro, a learned exit gate gives a stopping probability after each pass. The probabilities add up, and the token stops once the total crosses a threshold.\n\n\nAre looped transformers a new idea?\nNo. Universal Transformers explored looping in 2018. Interest has returned because scaling models up keeps getting more expensive and reasoning seems to benefit from more steps."
+  },
+  {
+    "objectID": "posts/2026-12-27-looped-transformers/index.html#references",
+    "href": "posts/2026-12-27-looped-transformers/index.html#references",
+    "title": "Looped Transformers: Same Layers, More Thinking",
+    "section": "References",
+    "text": "References\n\n\nDehghani, Mostafa, Stephan Gouws, Oriol Vinyals, Jakob Uszkoreit, and Łukasz Kaiser. 2019. “Universal Transformers.” International Conference on Learning Representations. https://arxiv.org/abs/1807.03819.\n\n\nRadford, Alec, Jeffrey Wu, Rewon Child, David Luan, Dario Amodei, and Ilya Sutskever. 2019. Language Models Are Unsupervised Multitask Learners. OpenAI.\n\n\nZhu, Rui-Jie, Zixuan Wang, Kai Hua, et al. 2025. “Scaling Latent Reasoning via Looped Language Models.” arXiv Preprint arXiv:2510.25741. https://arxiv.org/abs/2510.25741."
   },
   {
     "objectID": "notebooks/gpt2-step-by-step.html",
@@ -138,6 +208,13 @@
     "title": "GPT-2, one step at a time",
     "section": "Recap",
     "text": "Recap\n\n\n\n\n\n\n\n\nStep\nCell\nShape\n\n\n\n\nTokenizer\ntokenizer.encode\nT token ids\n\n\nEmbeddings\nwte[ids] + wpe[positions]\n(T, 768)\n\n\nBlock × 12\nx + attention(norm(x)), then x + feedforward(norm(x))\n(T, 768)\n\n\nFinal norm\nlayer_norm(x, ln_f)\n(T, 768)\n\n\nOutput\nx @ wte.T, then softmax\n(T, 50257)\n\n\n\nThe belt keeps the same width, 768, from the first block to the last. Everything the model “knows” about a token is whatever the 12 blocks added onto its lane."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "This blog documents independent research on AI model visibility: understanding what language models represent internally and why they behave the way they do.\nEvery post starts from a concrete problem statement, tests it with interpretability tools (TransformerLens, SAELens, nnsight, Gemma Scope) on open-source models, and ships the full code so anyone can reproduce it.\nAll experiments run locally on a MacBook (Apple Silicon, 48 GB)."
   },
   {
     "objectID": "posts/2026-12-18-how-transformers-work/index.html",
