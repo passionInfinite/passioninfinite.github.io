@@ -1,0 +1,93 @@
+<link rel="canonical" href="https://passioninfinite.com/posts/2026-12-27-looped-transformers/">
+<meta property="og:url" content="https://passioninfinite.com/posts/2026-12-27-looped-transformers/">
+<meta property="og:type" content="article">
+<meta property="article:published_time" content="2026-12-27">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Looped Transformers: Same Layers, More Thinking",
+  "description": "What looped transformers are, how Ouro reuses one stack of layers up to four times per token, how its exit gate decides when to stop, and why it matters for interpretability.",
+  "image": {
+    "@type": "ImageObject",
+    "url": "https://passioninfinite.com/posts/2026-12-27-looped-transformers/cover.png",
+    "width": 2400,
+    "height": 1254
+  },
+  "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27",
+  "author": {
+    "@type": "Person",
+    "name": "Hardik Patel",
+    "url": "https://passioninfinite.com/about.html",
+    "sameAs": [
+      "https://github.com/passionInfinite",
+      "https://www.linkedin.com/in/passioninfinite/"
+    ]
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Hardik Patel",
+    "url": "https://passioninfinite.com/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://passioninfinite.com/posts/2026-12-27-looped-transformers/"
+  },
+  "url": "https://passioninfinite.com/posts/2026-12-27-looped-transformers/",
+  "inLanguage": "en",
+  "keywords": [
+    "looped transformer",
+    "looped language model",
+    "latent reasoning",
+    "Ouro",
+    "universal transformer",
+    "exit gate",
+    "adaptive computation",
+    "KV cache",
+    "logit lens",
+    "interpretability"
+  ],
+  "articleSection": "Explainer"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is a looped transformer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A looped transformer reuses the same stack of layers several times for each token, with the same weights on every pass. The hidden state carries forward, so each pass refines the previous one."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is a looped transformer faster than a standard transformer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not usually. It saves memory because it stores fewer weights, but each loop is a full pass, so four loops cost about as much compute as four times the layers."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does a looped transformer decide when to stop?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In Ouro, a learned exit gate gives a stopping probability after each pass. The probabilities add up, and the token stops once the total crosses a threshold."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are looped transformers a new idea?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Universal Transformers explored looping in 2018. Interest has returned because scaling models up keeps getting more expensive and reasoning seems to benefit from more steps."
+      }
+    }
+  ]
+}
+</script>

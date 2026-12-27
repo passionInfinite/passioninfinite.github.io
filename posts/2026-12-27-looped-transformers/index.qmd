@@ -1,0 +1,124 @@
+---
+title: "Looped Transformers: Same Layers, More Thinking"
+pagetitle: "Looped Transformers Explained: Same Layers, More Thinking"
+description: "What looped transformers are, how Ouro reuses one stack of layers up to four times per token, how its exit gate decides when to stop, and why it matters for interpretability."
+date: 2026-12-27
+author: "Hardik Patel"
+categories: [transformers, looped-transformers, latent-reasoning, interpretability]
+image: cover.png
+image-alt: "A standard transformer with six separate layers next to a looped transformer whose three shared layers repeat four times before an exit check."
+open-graph:
+  image-alt: "A standard transformer with six separate layers next to a looped transformer whose shared layers repeat four times."
+twitter-card:
+  card-style: summary_large_image
+  image-alt: "A standard transformer with six separate layers next to a looped transformer whose shared layers repeat four times."
+bibliography: references.bib
+include-in-header:
+  - file: schema.html
+---
+
+![](cover.png){fig-alt="A standard transformer with six separate layers next to a looped transformer whose three shared layers repeat four times before an exit check."}
+
+Have you heard about looped transformers recently? What exactly are they? Let's break it down.
+
+I've been spending my time trying to open up language models and see what happens inside them, layer by layer. Most of that work assumes one simple shape: a prompt goes in at the bottom, climbs a stack of layers once, and a word comes out at the top. Looped transformers break that assumption, and I think they matter a lot for anyone who cares about interpretability.
+
+## The standard transformer: one trip up the stack
+
+Take GPT-2 small [@radford2019]. It has 12 layers, and each one is a block with two steps:
+
+- **Attention:** each token looks at the other tokens and pulls in what it needs.
+- **MLP:** each token is processed on its own, through a small neural network.
+
+Every one of those 12 blocks has its own weights. A token goes up through all 12 once, and that's it. Easy question or hard question, it gets exactly the same amount of computation.
+
+## The looped transformer: same block, many trips
+
+A looped transformer stores its layers once and runs the token through them again and again, with the same weights each time. The output of the top feeds back in at the bottom, and the hidden state carries forward, so each pass refines what the last one built instead of starting over.
+
+The clearest recent example is **Ouro**, from a team led by ByteDance Seed with several universities [@zhu2025ouro]. The 1.4B Ouro model has 24 layers and runs that whole stack up to 4 times per token. Trained on 7.7 trillion tokens, the 1.4B and 2.6B Ouro models match the benchmark results of models up to about 12B parameters.
+
+Other designs loop only part of the model. A common layout keeps a few normal layers at the start to read the input, loops a small group in the middle, and keeps a few at the end to produce the word.
+
+## Why loop at all?
+
+**More depth, same weights.** Looping gets you the effect of a deeper model without storing more parameters. That's a big win for memory, which matters on a laptop or a phone. It is not a free win on speed, though. Every loop is a full pass, so four loops cost roughly what four times the layers would.
+
+**Thinking without writing.** Chain of thought makes a model write out its reasoning, and that burns a lot of tokens. A looped model can do some of that work inside, on each pass, without writing anything. That's what "latent reasoning" means. The token count stays the same; the cost moves to compute per token.
+
+**Effort that adapts.** A simple prompt like "hi there" might need two passes. A hard math problem might use all four. A standard model can't do this, because it always runs every layer.
+
+## The exit gate: when to stop thinking
+
+After each pass, a small gate looks at the token's hidden state and outputs a number between zero and one, the chance of stopping at this step. Those chances add up across passes, and once the running total crosses a threshold, the token stops looping.
+
+In Ouro, the gate is learned, not hand-written, in two stages:
+
+1. During pre-training, the gate is trained together with the model. An entropy term keeps it from collapsing into always running every loop.
+2. Then the model is frozen and only the gate is trained. Its target comes from how much the loss actually improved from one pass to the next. If another pass barely helps, the gate learns to stop.
+
+One detail I find important: the gate isn't measuring whether the answer is right. It's estimating whether another pass will change much. A token can be wrong and still stop, if more loops wouldn't fix it.
+
+The training also puts a loss on every pass, not just the last one. So every trip around the loop is pushed to be useful on its own.
+
+## The catches
+
+**Overthinking is real.** Ouro was trained with 4 passes. When the authors pushed it to 5 through 8, benchmark scores peaked at 4 and then dropped. (Interestingly, its safety scores kept improving on those extra passes.) That's a big reason the exit gate matters.
+
+**Memory for the KV cache.** Done naively, each pass keeps its own cache of past tokens, which for a 4-pass model means 4 times the memory. Ouro found a partial fix: while generating, reusing just the last pass's cache keeps accuracy almost unchanged and cuts that memory by 4 times. Reading in the prompt still needs separate caches.
+
+**Answers can flip.** Because each pass rewrites the hidden state, the model's best guess can change between passes. Pass one says "Paris", pass two drifts, pass three may come back. Training with a loss on every pass discourages this, but it doesn't rule it out.
+
+## Why this matters for looking inside the model
+
+This is the part I care about most. With chain of thought, the reasoning is at least written in words we can read, even if those words aren't always faithful to what the model really used. In a looped model, much of the reasoning lives in vectors between passes, where nobody can simply read it.
+
+That makes interpretability harder, but also more useful. Take the logit lens, which projects each layer's hidden state onto the vocabulary to see what the model would say at that point. In a standard model it gives you one row: layer 1 to layer 12. In a looped model it becomes a grid of passes by layers. You can watch exactly where the model changes its mind, and catch a later pass overwriting a right answer.
+
+The Ouro authors even report that the model's looped reasoning lines up more closely with its final answers than written chain of thought does. If that holds up, the hidden passes might be a more honest window into the model than the text it writes.
+
+## Not a new idea, but a new moment
+
+Looping isn't new. Google's Universal Transformers tried it back in 2018 [@dehghani2018], and the Ouro paper calls that work its starting point. What's changed is the pressure around it. Making models bigger keeps getting more expensive, and hard reasoning seems to need more steps of thinking. Looping offers more depth from the same weights, and more thinking without more tokens.
+
+If latent reasoning becomes the norm, opening up the model gets harder and more important at the same time. That's exactly where I want to be looking.
+
+## Key terms
+
+Looped transformer
+: A transformer that runs the same layers several times per token, with shared weights, instead of passing through each layer once.
+
+Latent reasoning
+: Reasoning that happens inside the model's hidden states rather than in written-out tokens.
+
+Exit gate
+: A small learned layer that decides after each pass whether a token should stop looping.
+
+KV cache
+: The stored keys and values of earlier tokens, kept so the model doesn't recompute them for every new token.
+
+Logit lens
+: A technique that projects a hidden state onto the vocabulary to see which word the model would predict at that point.
+
+## Frequently asked questions
+
+### What is a looped transformer?
+
+A looped transformer reuses the same stack of layers several times for each token, with the same weights on every pass. The hidden state carries forward, so each pass refines the previous one.
+
+### Is a looped transformer faster than a standard transformer?
+
+Not usually. It saves memory because it stores fewer weights, but each loop is a full pass, so four loops cost about as much compute as four times the layers.
+
+### How does a looped transformer decide when to stop?
+
+In Ouro, a learned exit gate gives a stopping probability after each pass. The probabilities add up, and the token stops once the total crosses a threshold.
+
+### Are looped transformers a new idea?
+
+No. Universal Transformers explored looping in 2018. Interest has returned because scaling models up keeps getting more expensive and reasoning seems to benefit from more steps.
+
+## References
+
+::: {#refs}
+:::
